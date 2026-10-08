@@ -1,0 +1,20 @@
+{
+  "name": "alerta-en-rutas",
+  "private": true,
+  "packageManager": "pnpm@12.10.1",
+  "scripts": {
+    "dev": "turbo dev --filter=@alerta/web",
+    "lint": "oxlint apps/web/app apps/web/src apps/web/next.config.ts apps/mobile/App.tsx apps/mobile/index.ts packages/api/src packages/db/src/index.ts packages/db/src/seed.ts packages/db/prisma.config.ts packages/shared/src",
+    "build": "turbo build --filter=@alerta/web",
+    "typecheck": "turbo typecheck --filter=@alerta/web --filter=@alerta/mobile",
+    "db:generate": "pnpm --filter @alerta/db db:generate",
+    "db:migrate": "pnpm --filter @alerta/db db:migrate",
+    "db:deploy": "pnpm --filter @alerta/db db:deploy",
+    "db:seed": "pnpm --filter @alerta/db db:seed"
+  },
+  "devDependencies": {
+    "oxlint": "^1.87.0",
+    "turbo": "^2.11.7",
+    "typescript": "^5.9.3"
+  }
+}

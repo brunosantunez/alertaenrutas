@@ -1,0 +1,192 @@
+═══════════════════════════════════════════════════════════════
+PLAN DE SPRINTS — DEFINITION OF DONE
+Next.js + Expo + tRPC + Prisma + PostgreSQL
+═══════════════════════════════════════════════════════════════
+
+
+SPRINT 0: SCAFFOLDING (Día 1-2)
+───────────────────────────────────────────────────────────────
+
+Objetivo: Monorepo funcional con tooling.
+
+Definition of Done:
+  [ ] pnpm dev levanta web + mobile + db en paralelo
+  [ ] Web muestra una página de "Hello World" en localhost:3000
+  [ ] Mobile muestra un screen vacío en Expo Go
+  [ ] Prisma migrate dev crea la BD sin errores
+  [ ] Prisma Studio abre y muestra las tablas
+  [ ] ESLint + dependency-cruiser corren sin errores
+  [ ] pnpm build compila sin errores (web + api)
+  [ ] .env.example existe y documenta todas las vars
+  [ ] Docker compose levanta PostgreSQL 16 local
+  [ ] GitHub repo inicializado con .gitignore correcto
+
+Criterio de aceptación:
+  Un dev nuevo clona el repo, corre pnpm install && pnpm dev,
+  y tiene todo funcionando en < 5 min.
+
+
+SPRINT 1: DATA LAYER (Día 3-5)
+───────────────────────────────────────────────────────────────
+
+Objetivo: Schema completo + Prisma client + seed.
+
+Definition of Done:
+  [ ] schema.prisma con todos los modelos del MVP
+  [ ] Relaciones, índices y enums definidos
+  [ ] Prisma migrate dev → sin errores
+  [ ] Prisma client generado (prisma generate)
+  [ ] Singleton PrismaClient en packages/db/src/index.ts
+  [ ] Seed script con datos de desarrollo realistas
+  [ ] pnpm db:seed funciona desde la raíz
+  [ ] Prisma Studio muestra datos correctamente
+  [ ] Tipos exportados desde packages/db (import type { User, Project })
+
+Criterio de aceptación:
+  Desde packages/api podés hacer prisma.user.findMany()
+  y obtener datos del seed sin errores de tipos.
+
+
+SPRINT 2: API — MÓDULOS tRPC (Día 6-12)
+───────────────────────────────────────────────────────────────
+
+Objetivo: API completa, testeados, con auth.
+
+Definition of Done (por módulo):
+  [ ] schema.ts → Zod schemas para todos los inputs
+  [ ] service.ts → lógica de negocio (sin tocar router)
+  [ ] router.ts → procedures (query/mutation) con validation
+  [ ] index.ts → export público
+  [ ] Vitest: ≥ 80% coverage en service.ts
+  [ ] Tests de integración: cada procedure responde correctamente
+  [ ] dependency-cruiser: 0 violations
+  [ ] Error handling: errores de validación + errores de negocio
+
+Definition of Done (global):
+  [ ] tRPC devtools funciona en localhost
+  [ ] Auth: login + register + Google OAuth + JWT para mobile
+  [ ] protectedProcedure: sin token → 401
+  [ ] Rate limiting básico en el Route Handler
+  [ ] Health check: GET /api/health → 200 { status: "ok" }
+  [ ] pnpm test → todo verde
+  [ ] pnpm lint → 0 errors, 0 warnings
+
+Criterio de aceptación:
+  Desde tRPC devtools podés hacer login, crear un proyecto,
+  listarlo, actualizarlo y borrarlo. Sin token → 401.
+
+
+SPRINT 3: WEB (Día 13-25)
+───────────────────────────────────────────────────────────────
+
+Objetivo: Paneles funcionales end-to-end.
+
+Definition of Done (por feature):
+  [ ] List: tabla con pagination, filters, sort
+  [ ] Detail: screen de detalle con datos completos
+  [ ] Create: form con Zod validation + toast de éxito/error
+  [ ] Update: form prellenado + optimistic update
+  [ ] Delete: confirm dialog + toast
+  [ ] Loading states: skeleton o spinner
+  [ ] Empty states: mensaje cuando no hay datos
+  [ ] Error states: mensaje + retry
+
+Definition of Done (global):
+  [ ] middleware.ts: rutas protegidas redirigen a /login
+  [ ] (public)/: landing + login + register funcionando
+  [ ] (dashboard)/: layout con sidebar + topbar + user menu
+  [ ] shadcn/ui: table, dialog, form, toast, dropdown
+  [ ] Responsive: funciona en desktop (mínimo 1024px)
+  [ ] Playwright e2e: flujo login → crear → listar → editar → borrar
+  [ ] pnpm test:e2e → todo verde
+  [ ] Lighthouse: Performance ≥ 80, Accessibility ≥ 90
+
+Criterio de aceptación:
+  Un usuario puede loguearse, navegar los paneles, hacer CRUD
+  completo, y ver estados de loading/error/vacío correctamente.
+  El e2e test lo verifica automáticamente.
+
+
+SPRINT 4: MOBILE (Día 26-35)
+───────────────────────────────────────────────────────────────
+
+Objetivo: App Expo funcional consumiendo la misma API.
+
+Definition of Done (auth):
+  [ ] Login screen (email/password + Google)
+  [ ] JWT guardado en expo-secure-store
+  [ ] Auth state en Zustand (isAuthenticated, user, token)
+  [ ] Redirect: sin token → (auth)/login
+  [ ] Logout: borra token + resetea state
+  [ ] Token refresh: si expira, re-autentifica
+
+Definition of Done (navegación):
+  [ ] (auth)/: login, register
+  [ ] (tabs)/: home, projects, settings
+  [ ] Stack: detail screens con back button
+  [ ] Deep links básicos (si aplica)
+
+Definition of Done (por feature):
+  [ ] List: FlatList + pull-to-refresh + infinite scroll
+  [ ] Detail: screen con datos + acciones
+  [ ] Create/Update: form con validation + keyboard handling
+  [ ] Delete: swipe + confirm
+  [ ] Loading: ActivityIndicator / skeleton
+  [ ] Empty: mensaje + CTA
+  [ ] Error: toast + retry
+
+Definition of Done (global):
+  [ ] tRPC client: type-only import de AppRouter (0 codegen)
+  [ ] TanStack Query: cache + refetch on focus
+  [ ] NativeWind: estilos consistentes con design system
+  [ ] EAS development build: funciona en device real (iOS + Android)
+  [ ] Offline: muestra cached data + "sin conexión" banner
+  [ ] pnpm test (mobile): unit tests de utils + hooks
+
+Criterio de aceptación:
+  Un usuario puede loguearse (email o Google), navegar las tabs,
+  hacer CRUD completo, y la app funciona en un device real vía
+  EAS dev build.
+
+
+SPRINT 5: HARDS + DEPLOY (Día 36-40)
+───────────────────────────────────────────────────────────────
+
+Objetivo: Producción.
+
+Definition of Done:
+  [ ] CI/CD (GitHub Actions):
+      - PR: lint → typecheck → test → build
+      - Main: deploy web (Vercel) + deploy mobile (EAS preview)
+  [ ] Vercel: auto-deploy on push a main
+  [ ] EAS: preview build automático on tag
+  [ ] DB: Neon / Supabase (managed Postgres)
+  [ ] .env producción: variables en Vercel + EAS
+  [ ] Sentry: captura errores en web + mobile
+  [ ] Rate limiting en producción
+  [ ] Security headers (CSP, HSTS) en web
+  [ ] HTTPS: forzado en todo
+  [ ] Health check: /api/health accesible desde internet
+  [ ] Backup: DB con backup automático (Neon/Supabase lo da)
+  [ ] Logging: structured logs (pino) en API
+
+Criterio de aceptación:
+  Push a main → web en producción en < 5 min.
+  Tag v0.1.0 → EAS preview build generado.
+  Un error en producción aparece en Sentry con stack trace.
+
+
+RESUMEN
+───────────────────────────────────────────────────────────────
+
+Sprint  | Fase          | DoD clave
+--------|---------------|------------------------------------------
+  0     | Scaffolding   | pnpm dev → todo anda en < 5 min
+  1     | Data Layer    | Prisma + seed + tipos exportados
+  2     | API           | tRPC devtools → CRUD + auth + tests verdes
+  3     | Web           | Playwright e2e → login + CRUD + estados
+  4     | Mobile        | EAS dev build → CRUD en device real
+  5     | Deploy        | Push → producción + Sentry + CI/CD
+
+Regla general: un sprint NO está "done" hasta que el criterio
+de aceptación se verifica manualmente (o por test) sin excepciones.   

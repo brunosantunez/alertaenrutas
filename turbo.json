@@ -1,0 +1,9 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "tasks": {
+    "db:generate": { "outputs": ["src/generated/**"] },
+    "build": { "dependsOn": ["^db:generate"], "outputs": [".next/**"] },
+    "typecheck": { "dependsOn": ["^db:generate"], "outputs": [] },
+    "dev": { "cache": false, "persistent": true }
+  }
+}

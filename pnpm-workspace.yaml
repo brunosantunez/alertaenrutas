@@ -1,0 +1,11 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+minimumReleaseAgeExclude:
+  - "babel-plugin-react-native-web@0.21.4"
+  - "baseline-browser-mapping@2.11.28"
+  - "node-releases@2.0.58"
+allowBuilds:
+  "@prisma/engines": true
+  prisma: true
+  esbuild: true

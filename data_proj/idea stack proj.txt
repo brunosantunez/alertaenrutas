@@ -1,0 +1,242 @@
+═══════════════════════════════════════════════════════════════
+INFORME DE ARQUITECTURA
+Next.js + Expo + tRPC + Prisma + PostgreSQL
+═══════════════════════════════════════════════════════════════
+
+1. DECISIÓN DE ARQUITECTURA
+───────────────────────────────────────────────────────────────
+
+Estructura del repo:     Monorepo (Turborepo + pnpm)
+Estructura del backend:  Monolito modular en capas (por feature/dominio)
+API:                     tRPC v11
+DB:                      PostgreSQL
+ORM:                     Prisma
+
+Razón: Web + Mobile comparten tipos y schemas. El monolito
+modular permite escalar por feature sin reescribir, y deja
+la puerta abierta a extraer microservicios si hace falta.
+
+
+2. ESTRUCTURA DEL MONOREPO
+───────────────────────────────────────────────────────────────
+
+mi-app/
+├── apps/
+│   ├── web/                    # Next.js (App Router)
+│   │   ├── app/
+│   │   │   ├── (public)/       # Landing, pricing, auth
+│   │   │   ├── (dashboard)/    # Paneles protegidos
+│   │   │   │   ├── projects/
+│   │   │   │   ├── users/
+│   │   │   │   └── settings/
+│   │   │   ├── api/
+│   │   │   │   └── trpc/       # Endpoint tRPC
+│   │   │   └── layout.tsx
+│   │   ├── modules/            # UI por feature (components web)
+│   │   │   ├── projects/
+│   │   │   ├── users/
+│   │   │   └── settings/
+│   │   ├── trpc/               # Client tRPC + React Query
+│   │   ├── middleware.ts       # Auth guard
+│   │   └── package.json
+│   │
+│   └── mobile/                 # Expo (Expo Router)
+│       ├── app/
+│       │   ├── (auth)/
+│       │   │   ├── login.tsx
+│       │   │   └── register.tsx
+│       │   ├── (tabs)/
+│       │   │   ├── index.tsx
+│       │   │   ├── projects.tsx
+│       │   │   └── settings.tsx
+│       │   └── _layout.tsx
+│       ├── modules/            # UI por feature (components mobile)
+│       │   ├── projects/
+│       │   ├── users/
+│       │   └── settings/
+│       ├── trpc/               # Client tRPC (type-only import)
+│       └── package.json
+│
+├── packages/
+│   ├── api/                    # El monolito modular
+│   │   ├── src/
+│   │   │   ├── router/
+│   │   │   │   └── index.ts    # Router raíz (compone módulos)
+│   │   │   ├── modules/
+│   │   │   │   ├── auth/
+│   │   │   │   │   ├── router.ts
+│   │   │   │   │   ├── service.ts
+│   │   │   │   │   ├── schema.ts
+│   │   │   │   │   └── index.ts
+│   │   │   │   ├── projects/
+│   │   │   │   │   ├── router.ts
+│   │   │   │   │   ├── service.ts
+│   │   │   │   │   ├── schema.ts
+│   │   │   │   │   └── index.ts
+│   │   │   │   ├── users/
+│   │   │   │   │   ├── router.ts
+│   │   │   │   │   ├── service.ts
+│   │   │   │   │   ├── schema.ts
+│   │   │   │   │   └── index.ts
+│   │   │   │   └── ...
+│   │   │   ├── context.ts      # PrismaClient + session
+│   │   │   └── env.ts          # Validación de env vars
+│   │   └── package.json
+│   │
+│   ├── db/                     # Prisma schema + client
+│   │   ├── prisma/
+│   │   │   ├── schema.prisma
+│   │   │   └── migrations/
+│   │   └── src/
+│   │       └── index.ts        # Singleton PrismaClient
+│   │
+│   ├── ui/                     # Componentes compartidos (si aplica)
+│   ├── validators/             # Zod schemas compartidos
+│   └── typescript-config/      # tsconfigs base
+│
+├── turbo.json
+├── pnpm-workspace.yaml
+├── package.json
+└── .env
+
+
+3. MONOLITO MODULAR EN CAPAS (packages/api)
+───────────────────────────────────────────────────────────────
+
+Cada módulo tiene 3 capas con dependencias unidireccionales:
+
+  router.ts  →  service.ts  →  Prisma (db)
+    (API)        (lógica)      (persistence)
+
+Reglas:
+- router.ts NO toca Prisma directamente
+- service.ts NO importa de otro módulo
+- Un módulo solo expone su router vía index.ts
+- Comunicación entre módulos: solo vía index.ts
+
+Ejemplo: módulo "projects"
+
+  schema.ts:
+    - createProjectSchema (Zod)
+    - listProjectsQuery (Zod)
+
+  service.ts:
+    - class ProjectService
+    - constructor(db: PrismaClient)
+    - list(userId, query)
+    - create(userId, data)
+    - getById(id, userId)
+
+  router.ts:
+    - projectRouter(db) → router({ list, create, byId })
+    - Usa protectedProcedure + input validation
+
+  index.ts:
+    - export { projectRouter } from "./router"
+
+Router raíz (packages/api/src/router/index.ts):
+  - appRouter = router({ auth, projects, users, ... })
+  - export type AppRouter = typeof appRouter
+
+
+4. REGLAS DE ARQUITECTURA (ENFORCEMENT)
+───────────────────────────────────────────────────────────────
+
+| Regla | Herramienta |
+|-------|-------------|
+| Un módulo no importa de otro (excepto index.ts) | dependency-cruiser |
+| router.ts no toca Prisma | ESLint / dependency-cruiser |
+| service.ts no importa de otro módulo | dependency-cruiser |
+| Cada módulo expone solo su router | Convención + lint |
+
+Config: .dependency-cruiser.js con reglas "no-cross-module"
+y "no-db-in-router".
+
+
+5. STACK COMPLETO
+───────────────────────────────────────────────────────────────
+
+| Capa              | Tecnología                          |
+|-------------------|-------------------------------------|
+| Monorepo          | Turborepo + pnpm                    |
+| Web               | Next.js 15 (App Router)             |
+| Mobile            | Expo SDK 54 + Expo Router           |
+| API               | tRPC v11                            |
+| Data fetching     | TanStack Query v5 (vía tRPC)        |
+| State local       | Zustand v5                          |
+| ORM               | Prisma 6.x                          |
+| DB                | PostgreSQL 16+                      |
+| Auth              | Auth.js v5 (web) + JWT (mobile)     |
+| Styling web       | Tailwind CSS v4 + shadcn/ui         |
+| Styling mobile    | NativeWind v4                       |
+| Validación        | Zod v3                              |
+| Linting           | ESLint flat + dependency-cruiser    |
+| Testing           | Vitest (unit) + Playwright (e2e)    |
+| Deploy web        | Vercel                              |
+| Deploy mobile     | EAS (Expo Application Services)     |
+| DB hosting        | Neon / Supabase / RDS               |
+
+
+6. FLUJO DE DATOS
+───────────────────────────────────────────────────────────────
+
+  apps/web (Next.js)          apps/mobile (Expo)
+  Server Components           Expo Router screens
+  + Client Components         + Zustand (local state)
+  trpc.projects.list          trpc.projects.list
+  .useQuery()                 .useQuery()
+         │                              │
+         │   HTTP POST /api/trpc/...    │
+         ▼                              ▼
+  ┌─────────────────────────────────────────────────┐
+  │         packages/api  (Monolito Modular)        │
+  │                                                 │
+  │  router/index.ts ← compone todos los módulos    │
+  │       ├── modules/projects/                     │
+  │       │     router → service → Prisma           │
+  │       ├── modules/users/                        │
+  │       │     router → service → Prisma           │
+  │       └── modules/auth/                         │
+  │             router → service → Prisma           │
+  └──────────────────────────┬──────────────────────┘
+                             │
+                             ▼
+  ┌─────────────────────────────────────────────────┐
+  │         packages/db  (Prisma + PostgreSQL)      │
+  └─────────────────────────────────────────────────┘
+
+
+7. CUÁNDO EXTRAER UN MÓDULO A MICROSERVICIO
+───────────────────────────────────────────────────────────────
+
+El diseño modular deja la puerta abierta:
+1. El módulo ya tiene su service.ts aislado.
+2. Extraés packages/api/src/modules/[name]/ a un nuevo service.
+3. Lo exponés con tRPC/REST.
+4. El monolito lo consume vía HTTP.
+
+No hacerlo hasta que necesites escalar ese módulo de forma
+independiente (diferente team, SLA, o tech).
+
+
+8. COMANDOS ÚTILES
+───────────────────────────────────────────────────────────────
+
+# Dev (todo en paralelo)
+pnpm dev
+
+# Dev solo web
+pnpm --filter web dev
+
+# Dev solo mobile
+pnpm --filter mobile start
+
+# Migrations
+pnpm --filter db prisma migrate dev
+
+# Generate Prisma client
+pnpm --filter db prisma generate
+
+# Lint + architecture check
+pnpm lint
+pnpm depcruise   

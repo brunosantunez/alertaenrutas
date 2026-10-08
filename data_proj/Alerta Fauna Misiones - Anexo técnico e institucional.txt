@@ -1,0 +1,803 @@
+ANEXO TÉCNICO E INSTITUCIONAL
+
+ALERTA FAUNA MISIONES
+Aplicación móvil para la denuncia georreferenciada de siniestros con
+
+fauna silvestre protegida
+
+Tu alerta protege la fauna de Misiones
+
+Espacio sugerido para logo / imagen principal
+
+Mapa de Misiones + yaguareté + ruta de asfalto + selva misionera
+
+Provincia de Misiones – República Argentina
+
+Año 2026
+
+Alerta Fauna Misiones
+
+Anexo técnico e institucional
+
+Resumen ejecutivo
+
+Alerta Fauna Misiones es una aplicación móvil diseñada para facilitar la denuncia ciudadana de atropellamientos,
+
+lesiones, muerte o hallazgo de fauna silvestre protegida en rutas, caminos y espacios del territorio provincial.
+
+La  herramienta  permite  registrar  eventos  ambientales  mediante  un  formulario  guiado,  capturar  ubicación
+
+georreferenciada,  adjuntar  fotografías  y  generar  un  número  de  seguimiento.  Su  finalidad  es  transformar  reportes
+
+ciudadanos dispersos en información ambiental estructurada, útil para la gestión pública, la prevención de siniestros
+
+y la conservación de la biodiversidad.
+
+Propósito central: integrar tecnología móvil, participación ciudadana, gestión
+
+ambiental y seguridad vial para proteger la fauna silvestre de Misiones.
+
+Elementos clave de la propuesta
+
+1. Denuncia rápida y guiada de siniestros con fauna silvestre.
+
+2. Georreferenciación mediante GPS o carga manual de ubicación.
+
+3. Carga de evidencia fotográfica, cuando sea seguro para el usuario.
+
+4. Número de denuncia para seguimiento del caso.
+
+5. Base de datos ambiental para análisis, mapas y estadísticas.
+
+6. Participación ciudadana responsable en la protección de la fauna.
+
+7. Apoyo a políticas públicas de conservación y seguridad vial.
+
+Tu alerta protege la fauna de Misiones
+
+2
+
+Alerta Fauna Misiones
+
+Anexo técnico e institucional
+
+1. Presentación del proyecto
+
+La  provincia  de  Misiones  posee  una  de  las  mayores  riquezas  biológicas  del  país,  con  ecosistemas  de  alto  valor
+
+ambiental,  áreas  naturales  protegidas,  corredores  biológicos  y  especies  silvestres  de  importancia  ecológica,
+
+científica, cultural y turística.
+
+En este contexto, los atropellamientos, lesiones y hallazgos de fauna silvestre en rutas y caminos constituyen una
+
+problemática ambiental relevante. Muchos de estos eventos son observados por ciudadanos, conductores, turistas,
+
+guardaparques o vecinos, pero no siempre son informados mediante canales formales, rápidos y sistemáticos.
+
+La aplicación Alerta Fauna Misiones propone un canal digital de denuncia que
+
+permite registrar estos eventos de manera georreferenciada, segura y ordenada.
+
+Problema identificado
+
+Actualmente,  la  información  sobre  siniestros  con  fauna  puede  quedar  dispersa  en  llamados  telefónicos,  mensajes
+
+informales, redes sociales, reportes no sistematizados o comunicaciones personales.
+
+Situación actual
+
+Consecuencia
+
+Reportes dispersos o informales
+
+Dificultad para construir estadísticas confiables.
+
+Ubicaciones imprecisas
+
+Limitaciones para identificar zonas críticas.
+
+Falta de trazabilidad
+
+Dificultad para hacer seguimiento institucional.
+
+Datos no estructurados
+
+Menor capacidad de análisis y planificación pública.
+
+Tu alerta protege la fauna de Misiones
+
+3
+
+Alerta Fauna Misiones
+
+Anexo técnico e institucional
+
+2. Objetivo de la aplicación
+
+Objetivo general
+
+Facilitar  la  denuncia  georreferenciada  de  siniestros  ambientales  que  involucren  atropellamiento,
+
+lesiones,  muerte  o  hallazgo  de  fauna  silvestre  protegida  en  la  provincia  de  Misiones,  mediante  una
+
+aplicación móvil accesible, segura y orientada a la gestión ambiental.
+
+Objetivos específicos
+
+1. Registrar denuncias ciudadanas de siniestros con fauna silvestre protegida.
+
+2. Georreferenciar los eventos mediante GPS o ubicación manual.
+
+3. Incorporar evidencia fotográfica del animal afectado y del entorno, cuando sea seguro.
+
+4. Generar un número de denuncia para seguimiento.
+
+5. Sistematizar la información recibida para identificar zonas críticas.
+
+6. Fortalecer la participación ciudadana en la protección de la biodiversidad.
+
+7. Contribuir a la planificación de medidas de prevención y mitigación.
+
+Impacto ambiental
+
+Impacto institucional
+
+Mayor  disponibilidad  de  información  sobre  eventos
+
+Mejora  en  la  capacidad  de  registro,  seguimiento,
+
+que afectan a fauna silvestre protegida.
+
+análisis y toma de decisiones.
+
+Tu alerta protege la fauna de Misiones
+
+4
+
+Alerta Fauna Misiones
+
+Anexo técnico e institucional
+
+3. Público destinatario
+
+Ciudadanía en general
+
+Conductores y usuarios de rutas
+
+Personas  que  observen  atropellamientos,  lesiones
+
+Conductores
+
+particulares,
+
+transportistas,
+
+o hallazgos de fauna silvestre protegida.
+
+motociclistas,
+
+ciclistas,
+
+turistas
+
+y
+
+usuarios
+
+frecuentes de rutas y caminos.
+
+Guardaparques y agentes ambientales
+
+Organismos públicos
+
+Personal vinculado a áreas protegidas, fiscalización
+
+Organismos  ambientales,  municipios,  áreas  de
+
+ambiental, conservación y monitoreo de fauna.
+
+seguridad  vial,  universidades  y  organizaciones  de
+
+conservación.
+
+Enfoque ciudadano: la aplicación está pensada para que cualquier persona pueda
+
+reportar un evento de forma simple, sin conocimientos técnicos previos.
+
+Tu alerta protege la fauna de Misiones
+
+5
+
+Alerta Fauna Misiones
+
+Anexo técnico e institucional
+
+4. Descripción general de la app
+
+Alerta Fauna Misiones funciona como un sistema móvil de denuncia ambiental. El usuario ingresa a la aplicación,
+
+selecciona  el  tipo  de  incidente,  registra  la  ubicación,  describe  el  animal  afectado,  adjunta  fotografías  si  es  seguro
+
+hacerlo y envía la denuncia.
+
+El sistema devuelve un número de seguimiento y almacena la información en una base de datos para su análisis
+
+institucional.
+
+Tipos de denuncias
+
+Atropellamiento con animal muerto.
+
+Atropellamiento con animal herido.
+
+Animal encontrado herido.
+
+Hallazgo de fauna muerta.
+
+Otro daño o siniestro relacionado con fauna protegida.
+
+Beneficios principales
+
+Rapidez
+
+Precisión
+
+Facilita  la  carga  de  denuncias  mediante  un  flujo
+
+Registra ubicación GPS o referencias manuales.
+
+guiado.
+
+Evidencia
+
+Trazabilidad
+
+Permite  adjuntar
+
+fotografías  del  animal  y  del
+
+Genera un número de denuncia para seguimiento.
+
+entorno.
+
+Tu alerta protege la fauna de Misiones
+
+6
+
+Alerta Fauna Misiones
+
+Anexo técnico e institucional
+
+5. Flujo funcional de uso
+
+El  funcionamiento  de  la  aplicación  se  organiza  mediante  un  flujo  simple  y  secuencial,  orientado  a  registrar  la
+
+información mínima necesaria para una denuncia útil.
+
+Inicio
+
+Nueva denuncia
+
+Tipo de incidente
+
+Ubicación
+
+Datos del animal
+
+Evidencia
+
+Resumen
+
+Envío
+
+Número de denuncia
+
+Seguimiento
+
+Pantalla de inicio
+
+La  pantalla  inicial  presenta  el  nombre  de  la  aplicación,  una  explicación  breve  de  su  finalidad  y  dos  acciones
+
+principales: registrar una nueva denuncia o consultar el estado de una denuncia.
+
+Selección del tipo de incidente
+
+El  usuario  selecciona  el  evento  observado,  como  atropellamiento  con  animal  muerto,  atropellamiento  con  animal
+
+herido, animal encontrado herido u otro daño a fauna protegida.
+
+Advertencia de seguridad
+
+Tu seguridad es lo primero. No te expongas al tránsito ni manipules animales
+heridos.
+
+Tu alerta protege la fauna de Misiones
+
+7
+
+Alerta Fauna Misiones
+
+Anexo técnico e institucional
+
+6. Registro de ubicación y evidencia
+
+Ubicación
+
+La  aplicación  permite  registrar  la  ubicación  de  dos
+
+maneras:
+
+Ubicación del
+
+siniestro
+
+1. GPS automático: captura latitud y longitud del
+
+dispositivo.
+
+2. Carga manual: permite indicar ruta, kilómetro,
+
+localidad o referencia cercana.
+
+La ubicación georreferenciada es uno de los datos más
+
+importantes,  ya  que  permite  construir  mapas  de
+
+ocurrencia e identificar tramos críticos.
+
+Usar mi ubicación
+
+actual
+
+Continuar
+
+Evidencia fotográfica
+
+El usuario puede adjuntar fotografías desde la cámara del teléfono o desde la galería del dispositivo. La carga de
+
+imágenes es opcional y debe realizarse únicamente si no implica riesgo.
+
+Mensaje sugerido: Adjuntá fotos solo si podés hacerlo de manera segura. No
+
+cruces rutas ni te acerques a animales heridos o peligrosos.
+
+Tu alerta protege la fauna de Misiones
+
+8
+
+Alerta Fauna Misiones
+
+Anexo técnico e institucional
+
+7. Información que registra la aplicación
+
+Categoría
+
+Datos registrados
+
+Datos del incidente
+
+Tipo de incidente, fecha, hora aproximada, estado del animal y observaciones adicionales.
+
+Datos de ubicación
+
+Latitud, longitud, ruta o camino, kilómetro aproximado, localidad y referencia cercana.
+
+Datos de fauna
+
+Grupo de fauna, descripción física, tamaño aproximado, color, rasgos distintivos y especie
+probable.
+
+Condiciones del
+
+Tipo de vía, iluminación, clima y estado de la calzada.
+
+entorno
+
+Datos del denunciante
+
+Denuncia anónima, nombre opcional, teléfono opcional, correo opcional y autorización de
+
+contacto.
+
+La estructuración de estos campos permite que la denuncia sea útil no solo para la
+
+recepción del caso, sino también para el análisis estadístico, geográfico e
+
+institucional.
+
+Tu alerta protege la fauna de Misiones
+
+9
+
+Alerta Fauna Misiones
+
+Anexo técnico e institucional
+
+8. Seguridad y protección de datos
+
+Seguridad del usuario
+
+La aplicación debe priorizar la seguridad de las personas. Por ello, incluirá advertencias para evitar situaciones de
+
+riesgo vial o contacto peligroso con animales heridos.
+
+No detenerse en lugares peligrosos.
+
+No cruzar rutas para tomar fotografías.
+
+No manipular animales heridos.
+
+No acercarse a especies potencialmente peligrosas.
+
+Registrar la denuncia solo cuando sea seguro.
+
+Denuncia anónima
+
+El sistema contemplará la posibilidad de realizar denuncias anónimas, sin impedir el registro del evento ambiental.
+
+Protección de datos personales
+
+Cuando  el  usuario  decida  aportar  datos  personales,  estos  deberán  utilizarse  exclusivamente  para  ampliar
+
+información,  gestionar  el  caso,  realizar  análisis  estadísticos  y  desarrollar  acciones  de  conservación  y  gestión
+
+ambiental.
+
+El sistema deberá incorporar consentimiento informado y resguardo de la
+
+información.
+
+Tu alerta protege la fauna de Misiones
+
+10
+
+Alerta Fauna Misiones
+
+Anexo técnico e institucional
+
+9. Utilidad institucional
+
+Mejora del registro
+
+Producción de estadísticas
+
+Centraliza
+
+información  que  actualmente  puede
+
+Permite  conocer  frecuencia  de  eventos,  grupos  de
+
+encontrarse dispersa o no sistematizada.
+
+fauna  afectados,  rutas  involucradas  y  condiciones
+
+asociadas.
+
+Identificación de zonas críticas
+
+Apoyo a medidas de mitigación
+
+La  georreferenciación  permite  construir  mapas  de
+
+La
+
+información  puede  orientar
+
+señalización
+
+riesgo  y  detectar
+
+tramos  de
+
+ruta  con  alta
+
+preventiva,  campañas,  reducción  de  velocidad  y
+
+concentración de siniestros.
+
+pasos de fauna.
+
+La  app  puede  convertirse  en  un  instrumento  de  apoyo  para  organismos  ambientales,  áreas  viales,  municipios,
+
+fuerzas de seguridad, universidades, centros de investigación y organizaciones de conservación.
+
+Tu alerta protege la fauna de Misiones
+
+11
+
+Alerta Fauna Misiones
+
+Anexo técnico e institucional
+
+10. Arquitectura técnica básica
+
+Aplicación móvil
+
+API / Backend
+
+Base de datos
+
+Panel administrativo
+
+Reportes / mapas
+
+Aplicación móvil
+
+Permite al ciudadano registrar denuncias, capturar ubicación GPS, adjuntar fotos y consultar el estado del caso.
+
+Backend / servidor
+
+Recibe las denuncias, genera el número de seguimiento, almacena la información y permite actualizar el estado del
+
+caso.
+
+Base de datos
+
+Almacena registros estructurados, incluyendo ID de denuncia, tipo de incidente, ubicación, fecha y hora, descripción
+
+de fauna, evidencias, estado de denuncia y fechas de actualización.
+
+Panel administrativo futuro
+
+Permitirá  a  organismos  competentes  visualizar  denuncias,  filtrar  por  zona,  actualizar  estados,  generar  reportes,
+
+exportar datos y visualizar mapas.
+
+Tu alerta protege la fauna de Misiones
+
+12
+
+Alerta Fauna Misiones
+
+Anexo técnico e institucional
+
+11. Implementación por etapas
+
+Etapa
+
+Descripción
+
+Etapa 1: diseño y prototipo
+
+Desarrollo de una versión inicial con registro de denuncia, geolocalización, carga de
+
+fotos, resumen, envío y seguimiento.
+
+Etapa 2: prueba piloto
+
+Aplicación en zonas seleccionadas por sensibilidad ambiental o antecedentes de
+atropellamientos de fauna.
+
+Etapa 3: validación
+
+Revisión por organismos ambientales, especialistas en fauna, áreas viales y actores
+
+institucional
+
+institucionales.
+
+Etapa 4: implementación
+
+Expansión gradual a toda la provincia, con ajustes técnicos y administrativos según
+
+progresiva
+
+resultados del piloto.
+
+Durante la etapa piloto se recomienda evaluar usabilidad, aceptación ciudadana,
+
+tiempo de registro, calidad de datos, completitud de información y funcionamiento
+
+técnico.
+
+Tu alerta protege la fauna de Misiones
+
+13
+
+Alerta Fauna Misiones
+
+Anexo técnico e institucional
+
+12. Beneficios esperados
+
+Beneficios ambientales
+
+Beneficios institucionales
+
+Mayor protección de fauna silvestre.
+
+Mejor recepción de denuncias.
+
+Identificación de zonas críticas.
+
+Información centralizada.
+
+Información para medidas preventivas.
+
+Datos para reportes y mapas.
+
+Apoyo a conservación de especies nativas.
+
+Apoyo a decisiones públicas.
+
+Beneficios ciudadanos
+
+Beneficios para planificación
+
+Canal simple de denuncia.
+
+Participación activa.
+
+Seguimiento mediante ID.
+
+Diagnóstico territorial.
+
+Priorización de intervenciones.
+
+Campañas de educación ambiental.
+
+Mayor vínculo con instituciones.
+
+Coordinación ambiental y vial.
+
+Tu alerta protege la fauna de Misiones
+
+14
+
+Alerta Fauna Misiones
+
+Anexo técnico e institucional
+
+13. Fundamentación normativa
+
+La propuesta se vincula con principios generales del derecho ambiental argentino, especialmente la prevención, la
+
+participación  ciudadana,  la  responsabilidad,  el  acceso  a  la  información  ambiental  y  la  protección  de  los  bienes
+
+naturales.
+
+Normativa nacional de referencia
+
+Ley General del Ambiente N.º 25.675.
+
+Ley N.º 22.421 de Conservación de la Fauna Silvestre.
+
+Ley N.º 25.831 de Acceso a la Información Pública Ambiental.
+
+Ley N.º 25.326 de Protección de Datos Personales.
+
+Normativa provincial a verificar e incorporar
+
+En el plano provincial, corresponde articular la propuesta con las normas vigentes de la Provincia de Misiones sobre
+
+fauna  silvestre,  biodiversidad,  áreas  naturales  protegidas,  autoridad  ambiental,  procedimientos  de  denuncia,
+
+protección de especies y gestión pública ambiental.
+
+Nota para versión final: insertar las citas exactas de leyes provinciales verificadas
+
+en el Boletín Oficial de la Provincia de Misiones o en el Digesto Jurídico provincial.
+
+Tu alerta protege la fauna de Misiones
+
+15
+
+Alerta Fauna Misiones
+
+Anexo técnico e institucional
+
+14. Conclusión institucional
+
+Alerta Fauna Misiones constituye una propuesta innovadora, viable y pertinente para fortalecer la protección de la
+
+fauna silvestre en la provincia.
+
+Su valor principal consiste en convertir observaciones ciudadanas dispersas en información ambiental estructurada,
+
+georreferenciada y útil para la gestión pública.
+
+La  herramienta  integra  tecnología  móvil,  participación  ciudadana,  conservación  de  biodiversidad,  seguridad  vial  y
+
+planificación  institucional.  Su  implementación  progresiva  permitiría  mejorar  la  calidad  de  las  denuncias,  identificar
+
+zonas críticas, orientar medidas de prevención y fortalecer la coordinación entre organismos competentes.
+
+Se recomienda avanzar en el desarrollo, validación e implementación piloto de la
+aplicación, priorizando zonas de alta sensibilidad ambiental y tramos viales con
+
+antecedentes de siniestros con fauna.
+
+Frase institucional destacada
+
+Una denuncia ciudadana puede convertirse en una decisión pública de
+
+conservación.
+
+Tu alerta protege la fauna de Misiones
+
+16
+
+Alerta Fauna Misiones
+
+Anexo técnico e institucional
+
+15. Anexos sugeridos
+
+15.1. Mockups de pantallas
+
+Se recomienda incluir imágenes o representaciones visuales de pantalla de inicio, formulario de denuncia, ubicación
+
+GPS, carga de fotos, resumen, denuncia enviada y seguimiento.
+
+15.2. Diagrama de flujo de uso
+
+Inicio
+
+Nueva denuncia
+
+Ubicación
+
+Evidencia
+
+Resumen
+
+Envío
+
+Seguimiento
+
+15.3. Ficha técnica resumida
+
+Campo
+
+Nombre
+
+Tipo
+
+Finalidad
+
+Usuarios
+
+Descripción
+
+Alerta Fauna Misiones
+
+Aplicación móvil
+
+Denuncia ambiental georreferenciada
+
+Ciudadanía, conductores, guardaparques, organismos públicos
+
+Funciones
+
+Registro, GPS, fotos, seguimiento
+
+Implementación
+
+Piloto provincial progresivo
+
+15.4. Ficha para App Store / Play Store
+
+Nombre: Alerta Fauna Misiones
+
+Subtítulo: Denuncia georreferenciada de siniestros con fauna silvestre protegida.
+
+Descripción corta: Reportá atropellamientos, lesiones o hallazgos de fauna en Misiones.
+
+Palabras clave: fauna, Misiones, denuncia ambiental, yaguareté, biodiversidad, rutas, conservación.
+
+Tu alerta protege la fauna de Misiones
+
+17
+
+ALERTA FAUNA MISIONES
+
+Tu alerta protege la fauna de Misiones
+
+Cada denuncia puede convertirse en información útil para proteger la biodiversidad,
+
+identificar zonas de riesgo y promover decisiones públicas más efectivas.
+
+Tecnología móvil + participación ciudadana + conservación ambiental
+

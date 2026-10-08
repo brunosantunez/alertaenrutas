@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PlatformRole {
+  SUPER_ADMIN
+  ORGANIZATION_USER
+}
+
+enum OperationalProfile {
+  POLICE
+  FIREFIGHTER
+  RANGER
+  ROADS
+}
+
+enum OrganizationCategory {
+  POLICE
+  FIRE_SERVICE
+  ENVIRONMENT
+  ROADS
+  MUNICIPALITY
+  CONCESSIONAIRE
+  OTHER
+}
+
+enum OrganizationStatus {
+  DRAFT
+  ACTIVE
+  SUSPENDED
+}
+
+model Organization {
+  id        String               @id @default(uuid()) @db.Uuid
+  name      String               @db.VarChar(160)
+  category  OrganizationCategory
+  profile   OperationalProfile?
+  status    OrganizationStatus   @default(DRAFT)
+  createdAt DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime             @updatedAt @db.Timestamptz(3)
+  contacts  Contact[]
+  users     User[]
+
+  @@index([name])
+  @@index([status, category])
+}
+
+model Contact {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  name           String       @db.VarChar(160)
+  email          String?      @db.VarChar(255)
+  phone          String?      @db.VarChar(40)
+  position       String?      @db.VarChar(120)
+  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId])
+}
+
+model User {
+  id             String        @id @default(uuid()) @db.Uuid
+  organizationId String?       @db.Uuid
+  name           String        @db.VarChar(160)
+  email          String        @unique @db.VarChar(255)
+  passwordHash   String        @db.VarChar(255)
+  role           PlatformRole
+  active         Boolean       @default(true)
+  createdAt      DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime      @updatedAt @db.Timestamptz(3)
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, active])
+}

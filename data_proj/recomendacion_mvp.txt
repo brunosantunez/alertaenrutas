@@ -1,0 +1,124 @@
+ALERTA EN RUTAS — DECISIONES PARA EL PRIMER MVP
+Fecha: 08/10/2026
+
+1. ENFOQUE
+
+El producto inicial es una plataforma mixta de incidentes viales en Misiones.
+Fauna protegida es una categoría importante, pero no limita el dominio.
+El CRM es la primera función completa porque allí se registrarán los
+organismos y contactos del trabajo final. Solo el super administrador puede
+activar un organismo y crear su primera cuenta. No se precargan organismos
+como cuentas demo. El usuario inicial del sistema es únicamente super_admin.
+
+2. LECTURA DE LAS IMÁGENES DE data_proj
+
+CRM Client Interaction Flow-2026-10-01-233507.png
+  Muestra la separación conceptual de seguridad/acceso, alertas y CRM, y sus
+  vínculos: quién reporta, quién recibe una asignación y quién cambia estados.
+  Se conserva esa separación. El contacto CRM es una persona de referencia;
+  el usuario es una cuenta que inicia sesión. No se obliga a que todo contacto
+  sea usuario. La tarea puede relacionarse con un organismo y, más adelante,
+  con una alerta, tal como sugiere la relación cruzada del diagrama.
+
+despliegue_menu_programas_perfiles_backend.png
+  Distingue ciudadano, operativo, coordinador y administrador y muestra sus
+  programas de trabajo. El front actual implementa policía, bomberos,
+  guardaparques, vialidad, ciudadano y administrador. Para la primera etapa,
+  super_admin asigna expresamente uno de los cuatro perfiles operativos al
+  activar cada organismo; administrador no se asigna a organismos. El menú
+  visible depende de esa asignación autenticada. La gestión de menús y
+  programas como tablas configurables se posterga hasta que haya una necesidad
+  real de personalizar permisos por organismo.
+
+esquema_relacional_alerta_en_rutas.png
+  Es la referencia principal de entidades y cardinalidades: organizaciones
+  (clientes/organismos), contactos, usuarios, perfiles, alertas, distritos,
+  tipos de alerta, fotos, historial, interacciones, oportunidades y tareas.
+  La primera migración crea Organization 1:N Contact y Organization 1:N User;
+  User tiene rol de plataforma, y Organization tiene un perfil operativo.
+  Las tablas de incidentes y CRM avanzado se incorporarán cuando se conecten
+  esas pantallas a datos reales. Fotos e historial deben ser entidades hijas
+  de la alerta, no columnas repetidas en la alerta principal.
+
+df0abe4a-0d1f-4a8f-8a60-fd84755ec5dd.png
+  Es otra variante del modelo relacional. Allí clientes, distritos y alertas
+  tienen relaciones distintas a las del esquema segmentado; también cambia la
+  ubicación de perfiles y menús. Se toma como referencia de cardinalidades,
+  pero se adopta una sola organización compartida entre CRM y acceso.
+  Distrito describirá jurisdicción territorial, no será una cuenta ni una
+  duplicación de organización. Una alerta podrá derivarse a un organismo y
+  mantener historial de asignaciones sin convertir el registro CRM en alerta.
+
+33215b3d-9762-4097-b959-d17520e3aafe.jfif
+  El pizarrón reúne contactos, usuarios, roles, perfiles, menús y programas.
+  Confirma que identidad y acceso son un módulo separado. La primera etapa
+  simplifica ese diseño: cuenta individual, rol de plataforma y perfil por
+  organismo; no se crean tablas de menú por cada pantalla del prototipo.
+
+3. MODELO E INTERFACES ELEGIDOS
+
+Organization: organismo o cuenta CRM; nombre, tipo institucional, perfil de
+interfaz y estado. El tipo (municipio, concesionaria, policía, etc.) describe
+al organismo; el perfil determina su interfaz y el filtro operativo.
+Contact: persona de referencia vinculada a Organization; no inicia sesión.
+User: cuenta individual con email único, hash de contraseña, estado, rol y
+Organization opcional. Solo SUPER_ADMIN carece de Organization.
+
+Asignaciones orientativas basadas en el front:
+  Policía de Misiones -> POLICE
+  Bomberos Voluntarios -> FIREFIGHTER
+  Parque Urugua-í / Ministerio de Ecología -> RANGER
+  Vialidad / Concesionaria Ruta 12 -> ROADS
+  Municipios y organismos mixtos -> elección expresa de super_admin según su
+  función; el nombre o tipo institucional no impone el perfil automáticamente.
+
+El primer flujo funcional es: login de super_admin -> alta de organismo con
+perfil y primer usuario -> login de ese usuario -> interfaz de su perfil.
+La ficha permite agregar usuarios adicionales y editar el perfil; solo
+super_admin puede realizar esos cambios. La operación de alta de organismo y
+primer usuario es atómica. Suspender el
+organismo revoca el acceso de sus usuarios en la siguiente petición. El
+selector libre de roles del prototipo no forma parte del sistema autenticado.
+
+Las pantallas de inicio, alertas, mapa y tareas mantienen por ahora datos de
+demostración, indicados como tales. Al conectarlas a tRPC, sus filtros y
+autorización se aplicarán en el servidor, por organismo, perfil, tipo de alerta
+y jurisdicción. El perfil ciudadano se desarrollará después; su vista futura
+solo mostrará reportes propios, nunca todas las alertas.
+
+4. CAMBIOS RECOMENDADOS A LOS TEXTOS EXISTENTES
+
+idea stack proj.txt es la fuente de arquitectura conservada; better early.txt
+era una copia idéntica y se retiró. Cambiar el ejemplo de "projects" por CRM, acceso, incidentes y
+tareas. Sustituir clases Service por funciones de dominio pequeñas. Mantener
+monorepo pnpm/Turborepo, Next.js App Router, tRPC, PostgreSQL y Prisma; usar
+versiones estables compatibles al implementar. Mantener apps/mobile como
+scaffold Expo sin funciones de negocio en esta fase. Los esquemas Zod se
+comparten solo cuando sirven a ambos clientes. Evitar paquetes UI y tablas
+dinámicas de permisos antes de necesitarlos.
+
+sprint_idea.txt debe ordenar los hitos por valor demostrable:
+  0. Workspace reproducible y base de datos local.
+  1. Login super_admin, alta/suspensión de organismos, perfiles y usuarios.
+  2. CRM de contactos y seguimiento; después interacciones y oportunidades.
+  3. Alertas, mapa y tareas con persistencia y permisos reales.
+  4. Flujo ciudadano y app Expo cuando se definan requisitos móviles.
+  5. Piloto y despliegue.
+Quitar de los primeros sprints el registro público, Google OAuth, JWT móvil,
+CRUD genérico de "projects", umbrales arbitrarios de cobertura y despliegue
+automático. Validar cada hito por su flujo real de usuario.
+
+El anexo Alerta Fauna Misiones aporta el caso de fauna: ubicación GPS o manual,
+fotos opcionales, número de seguimiento, seguridad vial y datos personales.
+Esas reglas se incorporarán al flujo ciudadano; sus referencias legales
+provinciales todavía requieren verificación institucional antes de publicar.
+
+5. LÍMITE DE ESTA ENTREGA
+
+El CRM persistente cubre organismos, primer usuario y contactos. La futura
+implementación de alertas deberá añadir Incident, IncidentType, District,
+IncidentPhoto, IncidentStatusHistory y asignaciones. El seguimiento CRM deberá
+añadir Interaction, Opportunity y Task con relaciones claras a Organization
+y User. El front de login se basa en el fragmento suministrado, sin Turnstile;
+la fotografía de montañas de ese fragmento no se usa por no representar la
+identidad visual del producto en Misiones.

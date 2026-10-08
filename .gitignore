@@ -1,0 +1,14 @@
+node_modules/
+.next/
+.expo/
+.turbo/
+packages/db/src/generated/
+dist/
+build/
+.cache/
+.env*
+!.env.example
+*.tsbuildinfo
+logs/
+*.log
+.tmp-*
