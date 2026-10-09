@@ -1,6 +1,7 @@
 services:
   db:
     image: postgres:17
+    restart: unless-stopped
     environment:
       POSTGRES_DB: alerta_en_rutas
       POSTGRES_USER: alerta
@@ -14,5 +15,47 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: migrator
+    env_file:
+      - apps/web/.env.local
+    environment:
+      DATABASE_URL: postgresql://alerta:alerta@db:5432/alerta_en_rutas?schema=public
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runner
+    env_file:
+      - apps/web/.env.local
+    environment:
+      AUTH_URL: http://localhost:3000
+      DATABASE_URL: postgresql://alerta:alerta@db:5432/alerta_en_rutas?schema=public
+      HOSTNAME: 0.0.0.0
+      NODE_ENV: production
+      PORT: 3000
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/login').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
 volumes:
   postgres_data:

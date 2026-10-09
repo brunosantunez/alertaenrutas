@@ -8,6 +8,7 @@ build/
 .cache/
 .env*
 !.env.example
+!apps/web/.env.local
 *.tsbuildinfo
 logs/
 *.log
