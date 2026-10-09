@@ -2,6 +2,34 @@
 
 Monorepo con panel web Next.js, API tRPC, PostgreSQL/Prisma y un scaffold Expo para una futura app móvil. El primer flujo persistente es la gestión de organismos, usuarios y contactos del CRM.
 
+## Docker Compose
+
+Desde la raíz del proyecto, construir e iniciar la aplicación y la base de datos:
+
+```bash
+docker compose up --build -d --wait
+```
+
+Abrir `http://localhost:3000/login`. Para consultar el estado y los registros:
+
+```bash
+docker compose ps
+docker compose logs -f web
+docker compose logs -f migrate
+```
+
+Detener los servicios conservando los datos de PostgreSQL:
+
+```bash
+docker compose down
+```
+
+Para eliminar también los datos persistidos de la base de datos:
+
+```bash
+docker compose down -v
+```
+
 ## Desarrollo local
 
 1. Instalar Node.js 22.13 o superior y pnpm 12.10.1. Los valores del proyecto están en `.mise.toml` y `package.json`.
