@@ -12,6 +12,7 @@ build
 coverage
 data_proj
 packages/db/src/generated
+uploads
 .env
 .env.*
 **/.env

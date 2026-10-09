@@ -31,3 +31,20 @@ async function seedSuperAdmin(): Promise<void> {
 }
 
 await seedSuperAdmin()
+
+const incidentTypes = [
+  { code: "ACCIDENT", name: "Accidente", description: "Colisión, vuelco o siniestro vial que requiere asistencia." },
+  { code: "ANIMAL_ON_ROAD", name: "Animal en calzada", description: "Animal sobre la vía o muy próximo al tránsito." },
+  { code: "OBSTRUCTION", name: "Obstáculo", description: "Objeto, árbol o material que bloquea la circulación." },
+  { code: "FIRE", name: "Incendio", description: "Fuego visible junto a la ruta o con riesgo para la circulación." },
+  { code: "PROTECTED_FAUNA", name: "Fauna protegida", description: "Ejemplar de fauna silvestre que necesita intervención especializada." },
+  { code: "INFRASTRUCTURE", name: "Infraestructura", description: "Daño en calzada, señalización, puente o instalación vial." },
+] as const
+
+for (const incidentType of incidentTypes) {
+  await getDb().incidentType.upsert({
+    where: { code: incidentType.code },
+    create: incidentType,
+    update: { name: incidentType.name, description: incidentType.description },
+  })
+}

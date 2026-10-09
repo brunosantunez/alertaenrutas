@@ -10,7 +10,8 @@
     "db:generate": "pnpm --filter @alerta/db db:generate",
     "db:migrate": "pnpm --filter @alerta/db db:migrate",
     "db:deploy": "pnpm --filter @alerta/db db:deploy",
-    "db:seed": "pnpm --filter @alerta/db db:seed"
+    "db:seed": "pnpm --filter @alerta/db db:seed",
+    "db:reset-superadmin-password": "pnpm --filter @alerta/db db:reset-superadmin-password"
   },
   "devDependencies": {
     "oxlint": "^1.87.0",

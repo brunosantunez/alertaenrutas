@@ -39,10 +39,13 @@ services:
       AUTH_URL: http://localhost:3000
       DATABASE_URL: postgresql://alerta:alerta@db:5432/alerta_en_rutas?schema=public
       HOSTNAME: 0.0.0.0
+      INCIDENT_UPLOAD_DIR: /workspace/uploads
       NODE_ENV: production
       PORT: 3000
     ports:
       - "127.0.0.1:3000:3000"
+    volumes:
+      - incident_photos:/workspace/uploads
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -59,3 +62,4 @@ services:
     restart: unless-stopped
 volumes:
   postgres_data:
+  incident_photos:

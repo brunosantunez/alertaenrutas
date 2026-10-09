@@ -34,10 +34,9 @@ esquema_relacional_alerta_en_rutas.png
   Es la referencia principal de entidades y cardinalidades: organizaciones
   (clientes/organismos), contactos, usuarios, perfiles, alertas, distritos,
   tipos de alerta, fotos, historial, interacciones, oportunidades y tareas.
-  La primera migración crea Organization 1:N Contact y Organization 1:N User;
-  User tiene rol de plataforma, y Organization tiene un perfil operativo.
-  Las tablas de incidentes y CRM avanzado se incorporarán cuando se conecten
-  esas pantallas a datos reales. Fotos e historial deben ser entidades hijas
+  Organization 1:N Contact y Organization 1:N User separan la ficha CRM de
+  los accesos. User tiene rol de plataforma; Organization puede recibir un
+  perfil operativo antes de activarse. Fotos e historial son entidades hijas
   de la alerta, no columnas repetidas en la alerta principal.
 
 df0abe4a-0d1f-4a8f-8a60-fd84755ec5dd.png
@@ -57,12 +56,16 @@ df0abe4a-0d1f-4a8f-8a60-fd84755ec5dd.png
 
 3. MODELO E INTERFACES ELEGIDOS
 
-Organization: organismo o cuenta CRM; nombre, tipo institucional, perfil de
-interfaz y estado. El tipo (municipio, concesionaria, policía, etc.) describe
-al organismo; el perfil determina su interfaz y el filtro operativo.
+Organization: cliente u organismo del CRM; nombre de referencia, razón social,
+tipo de persona, categoría, CUIT, email, teléfono, dirección, distrito
+principal, responsable CRM, fecha de alta, perfil y estado. El tipo
+institucional describe al cliente; el perfil determina su interfaz y el
+filtro operativo. El distrito principal de la ficha no equivale a todos los
+distritos que el organismo atiende.
 Contact: persona de referencia vinculada a Organization; no inicia sesión.
 User: cuenta individual con email único, hash de contraseña, estado, rol y
-Organization opcional. Solo SUPER_ADMIN carece de Organization.
+Organization opcional. SUPER_ADMIN y CITIZEN carecen de Organization; los
+usuarios operativos pertenecen a una institución activa.
 
 Asignaciones orientativas basadas en el front:
   Policía de Misiones -> POLICE
@@ -72,19 +75,26 @@ Asignaciones orientativas basadas en el front:
   Municipios y organismos mixtos -> elección expresa de super_admin según su
   función; el nombre o tipo institucional no impone el perfil automáticamente.
 
-El primer flujo funcional es: login de super_admin -> alta de organismo con
-perfil y primer usuario -> login de ese usuario -> interfaz de su perfil.
-La ficha permite agregar usuarios adicionales y editar el perfil; solo
-super_admin puede realizar esos cambios. La operación de alta de organismo y
-primer usuario es atómica. Suspender el
-organismo revoca el acceso de sus usuarios en la siguiente petición. El
-selector libre de roles del prototipo no forma parte del sistema autenticado.
+El flujo elegido es: login de super_admin -> ficha de cliente en borrador ->
+asignación de perfil, usuario y cobertura -> activación del acceso -> login
+del usuario y visualización de su interfaz. La ficha puede existir sin
+cuenta de acceso. Solo super_admin gestiona perfil, usuarios y activación.
+Suspender el organismo revoca el acceso de sus usuarios en la siguiente
+petición. El selector libre de roles del prototipo no forma parte del
+sistema autenticado.
 
-Las pantallas de inicio, alertas, mapa y tareas mantienen por ahora datos de
-demostración, indicados como tales. Al conectarlas a tRPC, sus filtros y
-autorización se aplicarán en el servidor, por organismo, perfil, tipo de alerta
-y jurisdicción. El perfil ciudadano se desarrollará después; su vista futura
-solo mostrará reportes propios, nunca todas las alertas.
+Las pantallas de inicio, alertas, mapa y asignaciones consultan incidentes
+persistentes. La API limita el acceso operativo al organismo asignado, su
+cobertura distrital y los tipos compatibles con su perfil; distrito, tipo, estado, gravedad y
+búsqueda se filtran en el servidor. El ciudadano registrado solo consulta
+sus reportes. El mapa cartográfico ubica las alertas por coordenadas reales
+con teselas de OpenStreetMap y conserva los filtros y permisos de la API.
+El despacho puede descartar un reporte o unificarlo con otro del mismo
+distrito: ambos cierres exigen motivo público, el duplicado señala el original
+y las notas internas permanecen en el historial restringido. El usuario
+operativo toma la asignación antes de avanzar estados. Los límites de registro,
+login, reporte y fotos se cuentan en PostgreSQL por ventana temporal. La
+revisión numérica de Incident evita que dos decisiones de despacho se pisen.
 
 4. CAMBIOS RECOMENDADOS A LOS TEXTOS EXISTENTES
 
@@ -104,7 +114,7 @@ sprint_idea.txt debe ordenar los hitos por valor demostrable:
   3. Alertas, mapa y tareas con persistencia y permisos reales.
   4. Flujo ciudadano y app Expo cuando se definan requisitos móviles.
   5. Piloto y despliegue.
-Quitar de los primeros sprints el registro público, Google OAuth, JWT móvil,
+Excluir de la primera etapa Google OAuth, JWT móvil,
 CRUD genérico de "projects", umbrales arbitrarios de cobertura y despliegue
 automático. Validar cada hito por su flujo real de usuario.
 
@@ -113,12 +123,75 @@ fotos opcionales, número de seguimiento, seguridad vial y datos personales.
 Esas reglas se incorporarán al flujo ciudadano; sus referencias legales
 provinciales todavía requieren verificación institucional antes de publicar.
 
-5. LÍMITE DE ESTA ENTREGA
+5. ESTADO DEL MODELO
 
-El CRM persistente cubre organismos, primer usuario y contactos. La futura
-implementación de alertas deberá añadir Incident, IncidentType, District,
-IncidentPhoto, IncidentStatusHistory y asignaciones. El seguimiento CRM deberá
-añadir Interaction, Opportunity y Task con relaciones claras a Organization
-y User. El front de login se basa en el fragmento suministrado, sin Turnstile;
-la fotografía de montañas de ese fragmento no se usa por no representar la
-identidad visual del producto en Misiones.
+El CRM persistente cubre clientes/organismos, usuarios, contactos, interacciones,
+oportunidades y tareas de seguimiento. Cada registro de seguimiento pertenece
+a un organismo y queda vinculado con el usuario que lo registró o tiene a
+cargo. El contacto es opcional para admitir gestiones con el organismo en
+general. Las tareas pueden vincularse a una oportunidad del mismo organismo;
+la asignación actual corresponde a super_admin, único gestor del CRM.
+
+El modelo incluye Incident, IncidentType, District, IncidentPhoto,
+IncidentAssignment e IncidentStatusHistory. Los tipos se cargan con el seed;
+super_admin define los distritos y la cobertura de cada organismo antes de
+derivar reportes. Las fotos se
+guardan en un volumen separado del de PostgreSQL. El ciudadano se registra
+con email y contraseña, reporta desde la web y consulta solo alertas propias.
+Expo permanece vacío hasta que se defina su alcance. El front de login se
+basa en el fragmento suministrado, sin Turnstile; la fotografía de montañas
+de ese fragmento no se usa por no representar la identidad visual del
+producto en Misiones.
+
+6. COMPARACIÓN TABLA POR TABLA CON esquema_relacional_alerta_en_rutas.png
+
+CLIENTES: Organization contiene los datos del diagrama. El alta nueva exige
+nombre, organización/razón social, tipo de persona, categoría, email,
+teléfono, dirección, distrito principal y fecha de alta; CUIT es opcional y
+único cuando existe. El responsable CRM es el super_admin que crea la ficha;
+ID, estado inicial de borrador y fecha de actualización son automáticos. Las
+personas humanas se registran con nombre completo, sin duplicar un campo de
+razón social en el formulario; el modelo guarda ese mismo nombre en legalName.
+Las fichas anteriores mantienen email, teléfono, dirección y distrito principal
+sin completar hasta que se editen: no se inventaron datos en la migración.
+CATEGORIAS_CLIENTE: sigue como enum cerrado; una tabla con código,
+descripción, estado y fecha solo conviene si super_admin deberá mantener un
+catálogo editable.
+CONTACTOS/USUARIOS: Contact sigue siendo persona de referencia de un cliente,
+distinta de User. Guarda nombre, apellido, tipo, estado, email y teléfono;
+darla de alta no crea una cuenta. User mantiene las credenciales y, para
+ciudadanos, guarda apellido, DNI único, teléfono, sexo, fecha de nacimiento y
+residencia. El registro ciudadano crea la cuenta y exige completar el perfil
+antes del primer reporte. No se exige vincular User a Contact: una entidad
+comercial puede quedar como prospecto sin acceso. El último acceso de User
+queda pendiente de una necesidad concreta de auditoría.
+ROLES/PERMISOS/PERFILES/MENUS/PROGRAMAS: los roles de plataforma y perfiles
+operativos están tipados; no existen tablas de permisos o menús configurables.
+CONTACTOS_ROLES no se copia porque Contact es una persona CRM y no una cuenta
+de acceso. ROLES_PERMISOS, PERFILES_USUARIOS, PERFILES_MENUS y
+MENUS_PROGRAMAS no se crean mientras las reglas sean fijas por organismo.
+Conservar el control en API y navegación hasta que haya reglas variables por
+cliente o un coordinador con facultades propias.
+DISTRITOS/TIPOS_ALERTA: existen nombre, descripción y estado activo. District
+incluye provincia; los registros anteriores reciben Misiones, que es el
+territorio actual del proyecto. El formulario permite completar y editar los
+datos del distrito; los tipos iniciales incluyen su descripción en el seed.
+ALERTAS/FOTOS/HISTORIAL: Incident, IncidentPhoto y IncidentStatusHistory
+mantienen reporte, fotos y trazabilidad. Incident incluye ruta y kilómetro
+estructurados además de ubicación y coordenadas; cada foto admite descripción.
+Los estados terminales descartada y duplicada conservan el historial. Incident
+almacena el motivo público y la relación al original cuando corresponde; las
+notas de despacho siguen en IncidentStatusHistory y no se exponen al ciudadano.
+ROLES_TIPOS_ALERTA: la compatibilidad se expresa en código por perfil; una
+tabla puente solo aporta valor si super_admin la podrá modificar.
+OPORTUNIDADES: existen cliente, contacto, responsable, título, descripción y
+etapa, monto estimado con moneda, probabilidad y cierre estimado. La etapa
+representa el estado comercial; un segundo campo estado duplicaría su función.
+INTERACCIONES: existen cliente, contacto opcional, usuario, tipo, resumen,
+resultado, próximo contacto y estado abierto/cerrado propio de la interacción.
+TAREAS: FollowUpTask cubre seguimiento CRM con cliente, responsable,
+prioridad, vencimiento, cierre y vínculo opcional con Incident del mismo
+organismo. Las asignaciones operativas de alertas siguen siendo otra entidad.
+DESPLIEGUE DE ACCESO: ciudadano, operativo y super_admin tienen rutas
+autenticadas. Un coordinador separado y menús/programas configurables quedan
+para cuando se especifiquen sus permisos concretos.

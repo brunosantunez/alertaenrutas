@@ -1,7 +1,7 @@
 "use client"
 
 import type { Actor } from "@alerta/api"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { incidentKindsByProfile, incidentStatusLabels, isTerminalIncidentStatus, type IncidentKind, type IncidentStatus } from "@alerta/shared"
 import { useState } from "react"
 import { useTRPC } from "@/lib/trpc"
@@ -17,8 +17,13 @@ export function IncidentDetails({ actor, id }: { actor: Actor; id: string }) {
   const [feedback, setFeedback] = useState<string>("")
 
   async function refreshIncident(): Promise<void> {
-    await queryClient.invalidateQueries({ queryKey: trpc.incidents.get.queryKey({ id }) })
-    await queryClient.invalidateQueries({ queryKey: trpc.incidents.list.queryKey() })
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: trpc.incidents.get.queryKey({ id }) }),
+      queryClient.invalidateQueries({ queryKey: trpc.incidents.list.queryKey() }),
+      queryClient.invalidateQueries({ queryKey: trpc.incidents.dispatchQueue.queryKey() }),
+      queryClient.invalidateQueries({ queryKey: trpc.incidents.mapPoints.queryKey() }),
+      queryClient.invalidateQueries({ queryKey: trpc.incidents.summary.queryKey() }),
+    ])
   }
 
   const assign = useMutation(trpc.incidents.assign.mutationOptions({
@@ -139,7 +144,7 @@ function AdminAssignment({ id, incidentKind, districtId, organizationId, setOrga
 
 function AdminDisposition({ id, districtId, onSaved }: { id: string; districtId: string; onSaved: () => Promise<void> }) {
   const trpc = useTRPC()
-  const candidates = useQuery(trpc.incidents.list.queryOptions({ districtId }))
+  const candidates = useInfiniteQuery(trpc.incidents.list.infiniteQueryOptions({ districtId }, { getNextPageParam: (page) => page.nextCursor }))
   const [status, setStatus] = useState<"DISMISSED" | "DUPLICATE">("DISMISSED")
   const [publicReason, setPublicReason] = useState<string>("")
   const [duplicateOfId, setDuplicateOfId] = useState<string>("")
@@ -148,13 +153,13 @@ function AdminDisposition({ id, districtId, onSaved }: { id: string; districtId:
   const dispose = useMutation(trpc.incidents.dispose.mutationOptions({
     onSuccess: async () => { setFeedback("Reporte cerrado y resultado publicado."); await onSaved() },
   }))
-  const originals = candidates.data?.filter((item) => item.id !== id && item.status !== "DISMISSED" && item.status !== "DUPLICATE") ?? []
+  const originals = candidates.data?.pages.flatMap((page) => page.items).filter((item) => item.id !== id && item.status !== "DISMISSED" && item.status !== "DUPLICATE") ?? []
 
   return <form onSubmit={(event) => { event.preventDefault(); setFeedback(""); dispose.mutate({ id, status, publicReason, duplicateOfId: status === "DUPLICATE" ? duplicateOfId : null, note: note.trim() || null }) }} className="mt-5 space-y-3 border-t border-line pt-5">
     <h4 className="font-bold text-pine">Cerrar desde despacho</h4>
     <p className="text-xs text-ink-muted">El ciudadano verá «¡Gracias por su reporte!» seguido del motivo público. La nota interna queda solo en el historial operativo.</p>
     <select data-testid="incident-disposition" aria-label="Resultado del despacho" value={status} onChange={(event) => setStatus(event.target.value as "DISMISSED" | "DUPLICATE")} className="form-input"><option value="DISMISSED">Descartar reporte</option><option value="DUPLICATE">Marcar como duplicado</option></select>
-    {status === "DUPLICATE" && <select data-testid="duplicate-original" aria-label="Reporte original" required value={duplicateOfId} onChange={(event) => setDuplicateOfId(event.target.value)} className="form-input"><option value="">Seleccionar reporte original</option>{originals.map((item) => <option key={item.id} value={item.id}>AR-{item.number} · {item.title}</option>)}</select>}
+    {status === "DUPLICATE" && <><select data-testid="duplicate-original" aria-label="Reporte original" required value={duplicateOfId} onChange={(event) => setDuplicateOfId(event.target.value)} className="form-input"><option value="">Seleccionar reporte original</option>{originals.map((item) => <option key={item.id} value={item.id}>AR-{item.number} · {item.title}</option>)}</select>{candidates.hasNextPage && <button type="button" disabled={candidates.isFetchingNextPage} onClick={() => void candidates.fetchNextPage()} className="text-xs font-bold text-fern disabled:opacity-60">Cargar más reportes originales</button>}</>}
     <textarea data-testid="disposition-public-reason" aria-label="Motivo público" required minLength={5} maxLength={500} value={publicReason} onChange={(event) => setPublicReason(event.target.value)} placeholder="Explicá brevemente el resultado al ciudadano" className="form-input min-h-20" />
     <textarea aria-label="Nota interna de despacho" minLength={2} maxLength={1000} value={note} onChange={(event) => setNote(event.target.value)} placeholder="Nota interna (opcional)" className="form-input min-h-20" />
     {candidates.error && <p role="alert" className="text-sm text-danger">{candidates.error.message}</p>}

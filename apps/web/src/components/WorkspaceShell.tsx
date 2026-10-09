@@ -50,7 +50,7 @@ export function WorkspaceShell({ actor, view, children }: { actor: Actor; view: 
   return (
     <div className="min-h-screen bg-canvas font-sans text-ink">
       {menuOpen && <button type="button" aria-label="Cerrar navegación" onClick={() => setMenuOpen(false)} className="fixed inset-0 z-40 bg-pine/40 lg:hidden" />}
-      <aside className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-pine text-white transition-transform lg:translate-x-0 ${menuOpen ? "translate-x-0" : "-translate-x-full"}`}>
+      <aside className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-[#17272e] text-white transition-transform lg:translate-x-0 ${menuOpen ? "translate-x-0" : "-translate-x-full"}`}>
         <div className="flex h-20 items-center justify-between border-b border-white/10 px-6">
           <div className="flex items-center gap-3">
             <Image src="/branding/alerta-en-rutas-512.png" alt="Alerta en Rutas" width={40} height={40} className="rounded-xl bg-white object-contain p-1" priority />
@@ -66,7 +66,7 @@ export function WorkspaceShell({ actor, view, children }: { actor: Actor; view: 
                 key={destination}
                 type="button"
                 onClick={() => navigate(destination)}
-                className={`flex w-full items-center rounded-xl px-3 py-3 text-left text-sm font-semibold transition ${view === destination ? "bg-white text-pine shadow-lg shadow-pine/20" : "text-white/65 hover:bg-white/10 hover:text-white"}`}
+                className={`flex w-full items-center rounded-xl px-3 py-3 text-left text-sm font-semibold transition ${view === destination ? "bg-amber-300 text-slate-950 shadow-lg shadow-amber-950/20" : "text-white/65 hover:bg-white/10 hover:text-white"}`}
               >
                 {labels[destination]}
               </button>

@@ -1,6 +1,6 @@
 "use client"
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState, type FormEvent } from "react"
 import { useTRPC } from "@/lib/trpc"
 import { Field } from "./Field"
@@ -29,8 +29,8 @@ export function FollowUpTasksPanel({ organizationId, contacts }: { organizationI
   const queryClient = useQueryClient()
   const tasks = useQuery(trpc.followUpTasks.list.queryOptions({ organizationId }))
   const opportunities = useQuery(trpc.opportunities.list.queryOptions({ organizationId }))
-  const incidents = useQuery(trpc.incidents.list.queryOptions({}))
-  const assignableIncidents = incidents.data?.filter((incident) => incident.assignedOrganizationId === organizationId) ?? []
+  const incidents = useInfiniteQuery(trpc.incidents.list.infiniteQueryOptions({ assignedOrganizationId: organizationId }, { getNextPageParam: (page) => page.nextCursor }))
+  const assignableIncidents = incidents.data?.pages.flatMap((page) => page.items) ?? []
   const [form, setForm] = useState<TaskForm>(emptyForm)
   const [feedback, setFeedback] = useState<string>("")
 
@@ -121,7 +121,7 @@ export function FollowUpTasksPanel({ organizationId, contacts }: { organizationI
             {opportunities.data?.map((opportunity) => <option key={opportunity.id} value={opportunity.id}>{opportunity.title}</option>)}
           </select>
         </Field>
-        <Field label="Alerta relacionada" id="task-incident"><select id="task-incident" value={form.incidentId} onChange={(event) => setForm({ ...form, incidentId: event.target.value })} className="form-input"><option value="">Sin alerta asociada</option>{assignableIncidents.map((incident) => <option key={incident.id} value={incident.id}>AR-{incident.number} · {incident.title}</option>)}</select></Field>
+        <Field label="Alerta relacionada" id="task-incident"><select id="task-incident" value={form.incidentId} onChange={(event) => setForm({ ...form, incidentId: event.target.value })} className="form-input"><option value="">Sin alerta asociada</option>{assignableIncidents.map((incident) => <option key={incident.id} value={incident.id}>AR-{incident.number} · {incident.title}</option>)}</select>{incidents.hasNextPage && <button type="button" disabled={incidents.isFetchingNextPage} onClick={() => void incidents.fetchNextPage()} className="mt-2 text-xs font-bold text-fern disabled:opacity-60">Cargar más alertas</button>}</Field>
         <Field label="Descripción" id="task-description">
           <textarea id="task-description" maxLength={2000} rows={3} value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} className="form-input" />
         </Field>

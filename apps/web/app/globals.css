@@ -1,20 +1,20 @@
 @import "tailwindcss";
 
 @theme {
-  --color-pine: #0f3d2e;
-  --color-pine-soft: #1b5e3f;
-  --color-fern: #2e7d4f;
-  --color-sage: #5fa777;
-  --color-mint: #a8d5b5;
-  --color-mist: rgb(168 213 181 / 0.26);
-  --color-canvas: #f5faf6;
-  --color-map: rgb(168 213 181 / 0.38);
-  --color-line: rgb(95 167 119 / 0.28);
-  --color-ink: #12261c;
-  --color-ink-muted: #1b5e3f;
-  --color-ink-faint: rgb(27 94 63 / 0.68);
+  --color-pine: #18343c;
+  --color-pine-soft: #2b5057;
+  --color-fern: #985919;
+  --color-sage: #c19155;
+  --color-mint: #eed4a8;
+  --color-mist: rgb(238 212 168 / 0.34);
+  --color-canvas: #f4f2ed;
+  --color-map: rgb(188 202 202 / 0.4);
+  --color-line: rgb(75 96 102 / 0.24);
+  --color-ink: #17252a;
+  --color-ink-muted: #43545a;
+  --color-ink-faint: rgb(67 84 90 / 0.72);
 
-  /* Colores semánticos de estado y gravedad */
+  /* Semantic status and severity colors */
   --color-danger: #c62828;
   --color-danger-bg: #fdecea;
   --color-warning: #d9480f;
@@ -30,7 +30,7 @@
   --font-sans:
     Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
     sans-serif;
-  --shadow-card: 0 1px 2px rgb(15 61 46 / 0.04), 0 8px 24px rgb(15 61 46 / 0.05);
+  --shadow-card: 0 1px 2px rgb(23 37 42 / 0.04), 0 8px 24px rgb(23 37 42 / 0.06);
 }
 
 * {
@@ -70,10 +70,89 @@ button {
   box-shadow: 0 0 0 2px var(--color-mint);
 }
 
+.road-hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(118deg, rgb(20 34 42 / 0.96), rgb(27 53 61 / 0.93)),
+    repeating-linear-gradient(135deg, transparent 0 24px, rgb(255 255 255 / 0.08) 24px 25px);
+  box-shadow: 0 18px 42px rgb(23 37 42 / 0.16);
+  animation: road-enter 0.45s ease-out both;
+}
+
+.road-hero::after {
+  position: absolute;
+  top: -5rem;
+  right: -5rem;
+  width: 16rem;
+  height: 16rem;
+  border: 1px solid rgb(251 191 36 / 0.45);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2.8rem rgb(251 191 36 / 0.06), 0 0 0 5.6rem rgb(251 191 36 / 0.04);
+  content: "";
+  pointer-events: none;
+}
+
+.road-action {
+  position: relative;
+  z-index: 1;
+  background: #fbbf24;
+  color: #17252a;
+  transition: transform 180ms ease, background 180ms ease, box-shadow 180ms ease;
+}
+
+.road-action:hover {
+  transform: translateY(-2px);
+  background: #fcd34d;
+  box-shadow: 0 8px 22px rgb(251 191 36 / 0.25);
+}
+
+.road-card,
+.road-chip {
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+
+.road-card:hover {
+  transform: translateY(-3px);
+  border-color: #d97706;
+  box-shadow: 0 12px 25px rgb(57 47 31 / 0.12);
+}
+
+.road-chip:hover {
+  transform: translateY(-2px);
+  border-color: #d97706;
+  background: #fffbeb;
+}
+
+.road-more {
+  border: 1px solid #cbd5d1;
+  background: #e9ece9;
+  color: #263a40;
+  transition: background 180ms ease, border-color 180ms ease;
+}
+
+.road-more:hover {
+  border-color: #d97706;
+  background: #fff3d5;
+}
+
+.road-action:focus-visible,
+.road-card:focus-visible,
+.road-chip:focus-visible,
+.road-more:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 3px;
+}
+
+@keyframes road-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 .map-grid {
   background-image:
-    linear-gradient(to right, rgb(143 190 165 / 0.24) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(143 190 165 / 0.24) 1px, transparent 1px);
+    linear-gradient(to right, rgb(93 115 122 / 0.2) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(93 115 122 / 0.2) 1px, transparent 1px);
   background-size: 42px 42px;
 }
 
@@ -83,5 +162,6 @@ button {
   *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }

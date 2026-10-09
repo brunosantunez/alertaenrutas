@@ -21,6 +21,16 @@ export type Actor =
       organizationName: string
       profile: OperationalProfile
     }
+  | {
+      id: string
+      name: string
+      email: string
+      role: "CITIZEN"
+      organizationId: null
+      organizationName: null
+      profile: null
+      profileComplete: boolean
+    }
 
 export async function getActorById(userId: string): Promise<Actor | null> {
   const user = await getDb().user.findUnique({
@@ -41,6 +51,22 @@ export async function getActorById(userId: string): Promise<Actor | null> {
       organizationId: null,
       organizationName: null,
       profile: null,
+    }
+  }
+
+  if (user.role === "CITIZEN") {
+    if (user.organizationId !== null) {
+      throw new Error(`Citizen ${user.id} has an organization assignment`)
+    }
+    return {
+      id: user.id,
+      name: user.lastName ? `${user.name} ${user.lastName}` : user.name,
+      email: user.email,
+      role: "CITIZEN",
+      organizationId: null,
+      organizationName: null,
+      profile: null,
+      profileComplete: Boolean(user.lastName && user.dni && user.phone && user.sex && user.birthDate && user.residence),
     }
   }
 

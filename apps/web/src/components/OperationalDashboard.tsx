@@ -2,30 +2,28 @@
 
 import type { Actor } from "@alerta/api"
 import { useQuery } from "@tanstack/react-query"
-import { incidentSeverityLabels, incidentStatusLabels, isTerminalIncidentStatus } from "@alerta/shared"
+import { incidentSeverityLabels, incidentStatusLabels } from "@alerta/shared"
 import { useRouter } from "next/navigation"
 import { useTRPC } from "@/lib/trpc"
 
 export function OperationalDashboard({ actor }: { actor: Actor }) {
   const trpc = useTRPC()
   const router = useRouter()
-  const incidents = useQuery(trpc.incidents.list.queryOptions({}))
-  const alerts = incidents.data ?? []
-  const active = alerts.filter((incident) => !isTerminalIncidentStatus(incident.status))
-  const inProgress = alerts.filter((incident) => incident.status === "IN_PROGRESS")
-  const assigned = alerts.filter((incident) => incident.assignedOrganizationId !== null && !isTerminalIncidentStatus(incident.status))
+  const incidents = useQuery(trpc.incidents.list.queryOptions({ limit: 5 }))
+  const summary = useQuery(trpc.incidents.summary.queryOptions())
+  const alerts = incidents.data?.items ?? []
 
   return (
     <>
       <div className="mb-7"><p className="mb-2 text-xs font-bold uppercase tracking-widest text-fern">Panel operativo</p><h2 className="text-2xl font-bold sm:text-3xl">Buen día, {actor.name}</h2><p className="mt-2 text-sm text-ink-muted">Resumen de incidentes visibles para tu cuenta.</p></div>
-      {incidents.error && <p role="alert" className="mb-5 text-sm text-danger">{incidents.error.message}</p>}
+      {(incidents.error || summary.error) && <p role="alert" className="mb-5 text-sm text-danger">{incidents.error?.message ?? summary.error?.message}</p>}
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Resumen operativo">
         {[
-          { label: "Alertas activas", value: active.length },
-          { label: "En atención", value: inProgress.length },
-          { label: "Asignaciones pendientes", value: assigned.length },
-          { label: "Alertas visibles", value: alerts.length },
-        ].map((metric) => <article key={metric.label} className="rounded-2xl border border-line bg-white p-5 shadow-card"><p className="text-3xl font-bold text-pine">{incidents.isPending ? "…" : metric.value}</p><p className="mt-2 text-sm font-semibold">{metric.label}</p></article>)}
+          { label: "Alertas activas", value: summary.data?.active },
+          { label: "En atención", value: summary.data?.inProgress },
+          { label: "Asignaciones pendientes", value: summary.data?.assigned },
+          { label: "Alertas visibles", value: summary.data?.total },
+        ].map((metric) => <article key={metric.label} className="rounded-2xl border border-line bg-white p-5 shadow-card"><p className="text-3xl font-bold text-pine">{metric.value ?? "…"}</p><p className="mt-2 text-sm font-semibold">{metric.label}</p></article>)}
       </section>
       <section className="mt-7 grid gap-7 xl:grid-cols-[1fr_22rem]">
         <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">

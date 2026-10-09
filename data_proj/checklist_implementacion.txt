@@ -1,0 +1,96 @@
+CHECKLIST DE IMPLEMENTACIÓN — ALERTA EN RUTAS
+
+1. ALERTAS PERSISTENTES
+[x] Distrito y tipo de incidente relacionados con cada alerta.
+[x] Reporte con ubicación manual o GPS, gravedad y número de seguimiento.
+[x] Fotos protegidas por permisos, hasta tres por alerta, en volumen Docker separado.
+[x] Asignaciones a organismos y usuarios con historial.
+[x] Cambios de estado registrados en historial.
+[x] Inicio, lista de alertas, mapa de posiciones y asignaciones conectados a PostgreSQL.
+[x] pnpm lint y pnpm typecheck correctos.
+[x] Docker Compose reconstruido: migración aplicada, db/web healthy, migrate exit 0.
+
+2. FILTROS Y PERMISOS OPERATIVOS
+[x] Consultas y detalles limitados al organismo asignado y al perfil compatible.
+[x] Cobertura de distritos configurable por organismo y exigida al derivar y consultar alertas.
+[x] Filtros de distrito, tipo, estado, gravedad y texto aplicados en tRPC.
+[x] Solo super_admin deriva a organismos activos con perfil compatible.
+[x] Usuario operativo puede tomar una asignación y avanzar el estado visible.
+[x] Cambio de perfil rechazado si deja alertas activas incompatibles.
+[x] Acceso a fotos protegido con las mismas reglas de visibilidad.
+[x] pnpm lint y pnpm typecheck correctos.
+[x] Docker Compose reconstruido: db/web healthy, migrate exit 0.
+
+3. REPORTES CIUDADANOS
+[x] Registro e inicio de sesión con cuenta ciudadana sin organismo.
+[x] Formulario web con ubicación manual o GPS y foto opcional.
+[x] Seguimiento de reportes propios con estado e historial.
+[x] Rutas operativas restringidas para ciudadanos.
+[x] Expo permanece vacío por indicación del usuario.
+[x] pnpm lint y pnpm typecheck correctos.
+[x] Docker Compose reconstruido: db/web healthy, migrate exit 0.
+
+4. FICHA CRM SEGÚN CLIENTES DEL DIAGRAMA
+[x] Alta de cliente en borrador sin usuario ni acceso, según decisión del usuario.
+[x] Nombre, organización, tipo de persona, categoría, CUIT, email, teléfono,
+    dirección, distrito principal y fecha de alta en formulario y base de datos.
+[x] Responsable CRM asignado al super_admin; ID y fecha de actualización
+    generados por el sistema y visibles en la ficha.
+[x] Edición de datos institucionales y perfil desde la ficha.
+[x] Activación posterior exige perfil, usuario y cobertura territorial.
+[x] Los registros existentes conservan su acceso y pueden completar datos
+    institucionales que antes no se almacenaban.
+[x] pnpm lint y pnpm typecheck correctos.
+[x] Docker Compose reconstruido: migración aplicada, migrate exit 0 y
+    db/web healthy.
+
+5. ATRIBUTOS DEL DIAGRAMA Y PERFIL CIUDADANO
+[x] Cliente persona humana con nombre completo y sin razón social duplicada;
+    contacto CRM con apellido, tipo y estado; cliente/contacto sin usuario.
+[x] Ciudadano con apellido, DNI, teléfono, sexo, nacimiento y residencia;
+    perfil completo obligatorio antes de reportar.
+[x] Distritos con provincia y descripción; tipos de alerta con descripción.
+[x] Alertas con ruta y kilómetro opcionales; fotos con descripción.
+[x] Oportunidades con monto, moneda, probabilidad y cierre estimado; etapa
+    como estado comercial.
+[x] Interacciones con estado; tareas CRM con alerta opcional del organismo.
+[x] Tablas dinámicas de permisos pospuestas hasta definir reglas variables.
+[x] pnpm lint y pnpm typecheck correctos.
+[x] Docker Compose reconstruido: migración aplicada, migrate exit 0 y
+    db/web healthy.
+
+6. DESPACHO, MAPA Y LÍMITES DE FRECUENCIA
+[x] Diff y flujos existentes revisados sin perder los cambios pendientes.
+[x] Estados descartada y duplicada con motivo público y original obligatorio
+    para duplicados; notas internas en historial.
+[x] Migraciones Prisma con restricciones de cierre y contador persistente.
+[x] Solo super_admin descarta o marca duplicados; responsables operativos
+    toman la asignación antes de avanzar. Revisión numérica rechaza cambios
+    concurrentes de responsable o estado.
+[x] Bandeja de pendientes por gravedad y antigüedad; resultado ciudadano
+    motivador sin notas internas.
+[x] Mapa cartográfico de coordenadas reales con filtros y permisos tRPC.
+[x] Límites de registro, login, reportes y fotos con errores específicos.
+[x] pnpm lint y pnpm typecheck correctos.
+[x] Docker Compose reconstruido: migraciones aplicadas, migrate exit 0 y
+    db/web healthy.
+
+Verificación: se ejecutaron lint, TypeScript, compilación dentro de Docker y
+healthchecks de Compose. No se ejecutaron pruebas funcionales, de acuerdo
+con la restricción indicada para este proyecto.
+
+7. CONSULTAS ACOTADAS Y PREPARACIÓN DEL PILOTO LOCAL
+[x] Alertas paginadas por fecha e ID estables, con carga incremental en las
+    vistas operativas y ciudadanas; resumen general con conteos de servidor.
+[x] Bandeja de despacho consultada y ordenada en PostgreSQL por gravedad y
+    antigüedad; se muestra el total pendiente y las primeras 12 urgencias.
+[x] Mapa consultado por límites visibles y hasta 200 puntos, con aviso cuando
+    hay más resultados y conservación de los filtros y permisos existentes.
+[x] Índices para paginación, despacho y coordenadas en una migración Prisma.
+[x] Alertas y mapa con base grafito, acento ámbar, interacción hover, foco
+    visible y animación compatible con movimiento reducido; Expo sigue vacío.
+[x] Scripts PowerShell de respaldo y restauración local para PostgreSQL y
+    fotos, con hashes, copia preventiva y confirmación explícita para reemplazo.
+[x] pnpm lint y pnpm typecheck tras todos los cambios.
+[x] Docker Compose reconstruido: migración aplicada, db/web healthy y migrate
+    exit 0. No ejecutar pruebas funcionales ni pnpm dev.

@@ -1,0 +1,2 @@
+ALTER TYPE "IncidentStatus" ADD VALUE 'DISMISSED';
+ALTER TYPE "IncidentStatus" ADD VALUE 'DUPLICATE';

@@ -74,7 +74,12 @@ export function IncidentReportForm() {
         kilometer: form.kilometer.trim() || null,
       })
       setCreatedNumber(incident.number)
-      await queryClient.invalidateQueries({ queryKey: trpc.incidents.list.queryKey() })
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: trpc.incidents.list.queryKey() }),
+        queryClient.invalidateQueries({ queryKey: trpc.incidents.dispatchQueue.queryKey() }),
+        queryClient.invalidateQueries({ queryKey: trpc.incidents.mapPoints.queryKey() }),
+        queryClient.invalidateQueries({ queryKey: trpc.incidents.summary.queryKey() }),
+      ])
       if (photo) {
         const body = new FormData()
         body.append("photo", photo)
