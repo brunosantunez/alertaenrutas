@@ -2,6 +2,7 @@
 
 import { signIn } from "next-auth/react"
 import { useRouter } from "next/navigation"
+import Link from "next/link"
 import { useState, type FormEvent } from "react"
 
 export function LoginForm() {
@@ -22,7 +23,7 @@ export function LoginForm() {
         redirect: false,
       })
       if (result?.error) {
-        setError("Email o contraseña incorrectos, o cuenta inactiva.")
+        setError(result.code === "rate_limited" ? "Se alcanzó el límite de intentos de acceso. Probá nuevamente dentro de 15 minutos." : "Email o contraseña incorrectos, o cuenta inactiva.")
         return
       }
       router.replace("/")
@@ -43,7 +44,7 @@ export function LoginForm() {
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-pine text-2xl text-white">✦</div>
           <p className="mt-5 text-xs font-bold uppercase tracking-[0.25em] text-fern">Misiones · Argentina</p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight text-ink">Alerta en Rutas</h1>
-          <p className="mt-2 text-sm text-ink-muted">Ingresá con tu cuenta institucional.</p>
+          <p className="mt-2 text-sm text-ink-muted">Ingresá con tu cuenta institucional o ciudadana.</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5" aria-busy={submitting}>
@@ -60,6 +61,7 @@ export function LoginForm() {
             {submitting ? "Iniciando sesión..." : "Iniciar sesión"}
           </button>
         </form>
+        <Link href="/registro" className="mt-5 inline-block text-sm font-semibold text-pine underline">Crear cuenta ciudadana</Link>
       </section>
     </main>
   )
