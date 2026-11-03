@@ -7,6 +7,7 @@ import { ClientProfileForm } from "./ClientProfileForm"
 import { ContactPanel } from "./ContactPanel"
 import { CrmActivityPanel } from "./CrmActivityPanel"
 import { Field } from "./Field"
+import { DetailSkeleton, InlineSpinner } from "./LoadingStates"
 
 type UserForm = { name: string; email: string; password: string }
 const emptyUserForm: UserForm = { name: "", email: "", password: "" }
@@ -64,7 +65,7 @@ export function OrganizationDetails({ id, name }: { id: string; name: string }) 
 
   return (
     <>
-      {organization.isPending && <p className="mt-7 text-sm text-ink-muted">Cargando ficha de {name}...</p>}
+      {organization.isPending && <div className="mt-7"><DetailSkeleton /></div>}
       {organization.error && <p role="alert" className="mt-7 text-sm text-danger">{organization.error.message}</p>}
       {organization.data && <ClientProfileForm client={organization.data} onSaved={refreshOrganization} />}
       <section className="mt-7 rounded-2xl border border-line bg-white p-5 shadow-card sm:p-7">
@@ -97,7 +98,7 @@ export function OrganizationDetails({ id, name }: { id: string; name: string }) 
         <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {districts.data?.map((district) => <label key={district.id} className="flex items-center gap-2 rounded-xl border border-line bg-canvas px-3 py-2 text-sm"><input type="checkbox" data-testid={`coverage-${district.id}`} checked={selectedDistrictIds.includes(district.id)} onChange={(event) => setSelectedDistrictIds((current) => event.target.checked ? [...current, district.id] : current.filter((value) => value !== district.id))} />{district.name}</label>)}
         </div>
-        <button type="button" onClick={() => setDistricts.mutate({ id, districtIds: selectedDistrictIds })} disabled={setDistricts.isPending} className="mt-5 rounded-xl bg-pine px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60">Guardar cobertura</button>
+        <button type="button" onClick={() => setDistricts.mutate({ id, districtIds: selectedDistrictIds })} disabled={setDistricts.isPending} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-pine px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60">{setDistricts.isPending && <InlineSpinner />}Guardar cobertura</button>
         {setDistricts.error && <p role="alert" className="mt-3 text-sm text-danger">{setDistricts.error.message}</p>}
       </section>
       <ContactPanel organizationId={id} organizationName={organization.data?.name ?? name} />

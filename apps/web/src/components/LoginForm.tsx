@@ -4,6 +4,7 @@ import { signIn } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { useState, type FormEvent } from "react"
+import { InlineSpinner } from "./LoadingStates"
 
 export function LoginForm() {
   const router = useRouter()
@@ -57,8 +58,8 @@ export function LoginForm() {
             <input id="login-password" data-testid="login-password" type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} className="w-full rounded-xl border border-line bg-canvas px-4 py-3 text-ink outline-none focus:border-fern focus:ring-2 focus:ring-mint" />
           </div>
           {error && <p role="alert" className="rounded-xl bg-danger-bg px-4 py-3 text-sm font-semibold text-danger">{error}</p>}
-          <button data-testid="login-submit" type="submit" disabled={submitting} className="w-full rounded-xl bg-pine px-4 py-3 font-bold text-white transition hover:bg-pine-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fern disabled:opacity-60">
-            {submitting ? "Iniciando sesión..." : "Iniciar sesión"}
+          <button data-testid="login-submit" type="submit" disabled={submitting} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-pine px-4 py-3 font-bold text-white transition hover:bg-pine-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fern disabled:opacity-60">
+            {submitting && <InlineSpinner />}{submitting ? "Iniciando sesión" : "Iniciar sesión"}
           </button>
         </form>
         <Link href="/registro" className="mt-5 inline-block text-sm font-semibold text-pine underline">Crear cuenta ciudadana</Link>

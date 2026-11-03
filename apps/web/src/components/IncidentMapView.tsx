@@ -7,10 +7,24 @@ import { useEffect, useRef, useState } from "react"
 import type * as Leaflet from "leaflet"
 import { useTRPC } from "@/lib/trpc"
 import { IncidentDetails } from "./IncidentDetails"
+import { InlineSpinner } from "./LoadingStates"
 
 type Point = { id: string; latitude: number; longitude: number; title: string; number: number; status: IncidentStatus; severity: IncidentSeverity }
 type Bounds = { south: number; north: number; west: number; east: number }
 const initialBounds: Bounds = { south: -28.4, north: -25.2, west: -56.5, east: -53.2 }
+
+function supportedBounds(bounds: Leaflet.LatLngBounds): Bounds {
+  const south = Math.max(-90, Math.min(90, bounds.getSouth()))
+  const north = Math.max(-90, Math.min(90, bounds.getNorth()))
+  const west = Math.max(-180, Math.min(180, bounds.getWest()))
+  const east = Math.max(-180, Math.min(180, bounds.getEast()))
+  return {
+    south: south < north ? south : -90,
+    north: south < north ? north : 90,
+    west: west < east ? west : -180,
+    east: west < east ? east : 180,
+  }
+}
 
 function GeoMap({ points, onSelect, onBoundsChange }: { points: Point[]; onSelect: (id: string) => void; onBoundsChange: (bounds: Bounds) => void }) {
   const container = useRef<HTMLDivElement>(null)
@@ -38,10 +52,10 @@ function GeoMap({ points, onSelect, onBoundsChange }: { points: Point[]; onSelec
       }).addTo(map)
       map.on("moveend", () => {
         const bounds = map.getBounds()
-        boundsRef.current({ south: bounds.getSouth(), north: bounds.getNorth(), west: bounds.getWest(), east: bounds.getEast() })
+        boundsRef.current(supportedBounds(bounds))
       })
       const bounds = map.getBounds()
-      boundsRef.current({ south: bounds.getSouth(), north: bounds.getNorth(), west: bounds.getWest(), east: bounds.getEast() })
+      boundsRef.current(supportedBounds(bounds))
       setReady(true)
     }).catch((cause: Error) => { if (!cancelled) setError(`No se pudo cargar el mapa: ${cause.message}`) })
     return () => { cancelled = true; mapRef.current?.remove(); mapRef.current = null; layerRef.current = null; leafletRef.current = null }
@@ -100,7 +114,7 @@ export function IncidentMapView({ actor }: { actor: Actor }) {
       <select aria-label="Filtrar mapa por gravedad" value={severity} onChange={(event) => setSeverity(event.target.value as IncidentSeverity | "")} className="form-input"><option value="">Todas las gravedades</option>{incidentSeverities.map((value) => <option key={value} value={value}>{incidentSeverityLabels[value]}</option>)}</select>
     </section>
     {(districts.error || types.error || incidents.error) && <p role="alert" className="mb-4 text-sm text-danger">{districts.error?.message ?? types.error?.message ?? incidents.error?.message}</p>}
-    {incidents.isPending && <p className="mb-4 text-sm text-ink-muted">Cargando coordenadas...</p>}
+    {incidents.isPending && <p role="status" className="mb-4 inline-flex items-center gap-2 text-sm text-ink-muted"><InlineSpinner />Cargando coordenadas</p>}
     {points.length === 0 && !incidents.isPending && !incidents.error && <p className="mb-4 rounded-xl border border-dashed border-sage bg-white p-5 text-sm text-ink-muted">No hay alertas con coordenadas para estos filtros.</p>}
     {incidents.data?.truncated && <p role="status" className="mb-3 rounded-xl bg-amber-100 px-4 py-3 text-sm text-amber-950">Hay más de 200 alertas en esta zona. Acercá el mapa o aplicá filtros para verlas.</p>}
     <GeoMap points={points} onSelect={setSelectedId} onBoundsChange={setBounds} />

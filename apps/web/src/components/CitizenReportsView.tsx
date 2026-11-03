@@ -6,6 +6,7 @@ import { incidentStatusLabels } from "@alerta/shared"
 import { useState } from "react"
 import { useTRPC } from "@/lib/trpc"
 import { IncidentDetails } from "./IncidentDetails"
+import { ListSkeleton } from "./LoadingStates"
 
 export function CitizenReportsView({ actor }: { actor: Actor }) {
   const trpc = useTRPC()
@@ -16,7 +17,7 @@ export function CitizenReportsView({ actor }: { actor: Actor }) {
   return (
     <>
       <div className="mb-7"><p className="mb-2 text-xs font-bold uppercase tracking-widest text-fern">Seguimiento ciudadano</p><h2 className="text-2xl font-bold sm:text-3xl">Mis reportes</h2><p className="mt-2 text-sm text-ink-muted">Consultá el estado, las fotos y los cambios de tus alertas.</p></div>
-      {reports.isPending && <p className="text-sm text-ink-muted">Cargando reportes...</p>}
+      {reports.isPending && <ListSkeleton />}
       {reports.error && <p role="alert" className="text-sm text-danger">{reports.error.message}</p>}
       {items.length === 0 && !reports.isPending && !reports.error && <p className="rounded-2xl border border-dashed border-sage bg-white p-8 text-sm text-ink-muted">Todavía no registraste reportes.</p>}
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(20rem,0.9fr)]">

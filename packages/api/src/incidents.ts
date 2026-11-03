@@ -48,10 +48,10 @@ const createSchema = z.object({
   longitude: z.number().min(-180).max(180).nullable(),
   severity: incidentSeveritySchema,
 }).refine((input) => input.kilometer === null || input.route !== null, {
-  message: "Route is required when kilometer is provided",
+  message: "Indicá la ruta para guardar el kilómetro",
   path: ["route"],
 }).refine((input) => (input.latitude === null) === (input.longitude === null), {
-  message: "Latitude and longitude must be provided together",
+  message: "Completá ambas coordenadas o quitá las dos",
   path: ["latitude"],
 })
 const assignSchema = z.object({
@@ -71,7 +71,7 @@ const dispositionSchema = z.object({
   duplicateOfId: z.uuid().nullable(),
   note: z.string().trim().min(2).max(1000).nullable(),
 }).refine((input) => (input.status === "DUPLICATE") === (input.duplicateOfId !== null), {
-  message: "A duplicate needs an original report; a dismissal cannot reference one",
+  message: "Seleccioná el reporte original para marcarlo como duplicado",
   path: ["duplicateOfId"],
 })
 
@@ -116,7 +116,7 @@ export const incidentsRouter = router({
     return { active, inProgress, assigned, total }
   }),
   dispatchQueue: superAdminProcedure.input(listSchema.omit({ cursor: true }).extend({ limit: z.number().int().min(1).max(50).default(12) })).query(async ({ input }) => {
-    const where: Prisma.IncidentWhereInput = { AND: [incidentFilters(input), { status: "PENDING" }] }
+    const where: Prisma.IncidentWhereInput = { AND: [incidentFilters(input), { status: "PENDING", assignedOrganizationId: null }] }
     const [items, total] = await Promise.all([
       getDb().incident.findMany({ where, include: { district: { select: { name: true } } }, orderBy: [{ severity: "desc" }, { createdAt: "asc" }, { id: "asc" }], take: input.limit }),
       getDb().incident.count({ where }),
@@ -133,9 +133,8 @@ export const incidentsRouter = router({
     return { points: incidents.slice(0, 200), truncated: incidents.length > 200 }
   }),
   get: protectedProcedure.input(incidentIdSchema).query(async ({ ctx, input }) => {
-    await requireVisibleIncident(ctx.actor, input.id)
-    const incident = await getDb().incident.findUniqueOrThrow({
-      where: { id: input.id },
+    const incident = await getDb().incident.findFirst({
+      where: { id: input.id, AND: visibleIncidentWhere(ctx.actor) },
       include: {
         district: true,
         incidentType: true,
@@ -150,6 +149,7 @@ export const incidentsRouter = router({
         statusHistory: { include: { changedBy: { select: { name: true } } }, orderBy: { createdAt: "desc" } },
       },
     })
+    if (!incident) throw new TRPCError({ code: "NOT_FOUND", message: `Incident ${input.id} is not available to this account` })
     if (ctx.actor.role !== "CITIZEN") return incident
     return {
       ...incident,
@@ -171,8 +171,8 @@ export const incidentsRouter = router({
       getDb().district.findUnique({ where: { id: input.districtId } }),
       getDb().incidentType.findUnique({ where: { id: input.incidentTypeId } }),
     ])
-    if (!district?.active) throw new TRPCError({ code: "BAD_REQUEST", message: `District ${input.districtId} is unavailable` })
-    if (!incidentType?.active) throw new TRPCError({ code: "BAD_REQUEST", message: `Incident type ${input.incidentTypeId} is unavailable` })
+    if (!district?.active) throw new TRPCError({ code: "BAD_REQUEST", message: "El distrito seleccionado ya no está disponible. Elegí otro." })
+    if (!incidentType?.active) throw new TRPCError({ code: "BAD_REQUEST", message: "El tipo de incidente seleccionado ya no está disponible. Elegí otro." })
     return getDb().$transaction(async (tx) => {
       const incident = await tx.incident.create({
         data: { ...input, reportedById: ctx.actor.id },

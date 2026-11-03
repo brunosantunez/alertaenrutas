@@ -6,6 +6,7 @@ import { incidentSeverityLabels, incidentStatusLabels, isTerminalIncidentStatus 
 import { useState } from "react"
 import { useTRPC } from "@/lib/trpc"
 import { IncidentDetails } from "./IncidentDetails"
+import { ListSkeleton } from "./LoadingStates"
 
 export function OperationalTasksView({ actor }: { actor: Actor }) {
   const trpc = useTRPC()
@@ -22,7 +23,7 @@ export function OperationalTasksView({ actor }: { actor: Actor }) {
         <div className="rounded-2xl border border-line bg-white p-5 shadow-card"><p className="text-2xl font-bold text-pine">{assigned.length - pending.length}</p><p className="text-sm text-ink-muted">Cerradas cargadas</p></div>
         <div className="rounded-2xl border border-line bg-white p-5 shadow-card"><p className="text-2xl font-bold text-pine">{assigned.length}</p><p className="text-sm text-ink-muted">Asignadas cargadas</p></div>
       </section>
-      {incidents.isPending && <p className="text-sm text-ink-muted">Cargando asignaciones...</p>}
+      {incidents.isPending && <ListSkeleton />}
       {incidents.error && <p role="alert" className="text-sm text-danger">{incidents.error.message}</p>}
       {assigned.length === 0 && !incidents.isPending && <p className="rounded-2xl border border-dashed border-sage bg-white p-8 text-sm text-ink-muted">Todavía no hay incidentes asignados.</p>}
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(20rem,0.9fr)]">

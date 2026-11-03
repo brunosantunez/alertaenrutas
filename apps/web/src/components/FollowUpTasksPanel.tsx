@@ -123,7 +123,8 @@ export function FollowUpTasksPanel({ organizationId, contacts }: { organizationI
         </Field>
         <Field label="Alerta relacionada" id="task-incident"><select id="task-incident" value={form.incidentId} onChange={(event) => setForm({ ...form, incidentId: event.target.value })} className="form-input"><option value="">Sin alerta asociada</option>{assignableIncidents.map((incident) => <option key={incident.id} value={incident.id}>AR-{incident.number} · {incident.title}</option>)}</select>{incidents.hasNextPage && <button type="button" disabled={incidents.isFetchingNextPage} onClick={() => void incidents.fetchNextPage()} className="mt-2 text-xs font-bold text-fern disabled:opacity-60">Cargar más alertas</button>}</Field>
         <Field label="Descripción" id="task-description">
-          <textarea id="task-description" maxLength={2000} rows={3} value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} className="form-input" />
+          <textarea id="task-description" minLength={2} maxLength={2000} rows={3} value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} className="form-input" />
+          <span className="mt-1 block text-xs text-ink-muted">Opcional. Si escribís algo, usá al menos 2 caracteres.</span>
         </Field>
         {opportunities.error && <p role="alert" className="text-sm text-danger sm:col-span-2">{opportunities.error.message}</p>}
         {incidents.error && <p role="alert" className="text-sm text-danger sm:col-span-2">{incidents.error.message}</p>}

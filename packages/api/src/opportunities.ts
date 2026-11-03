@@ -10,7 +10,7 @@ const createOpportunitySchema = z.object({
   organizationId: z.uuid(),
   contactId: z.uuid().nullable(),
   title: z.string().trim().min(2).max(160),
-  description: z.string().trim().min(2).max(2000).nullable(),
+  description: z.string().trim().min(2, "Escribí al menos 2 caracteres o dejá el campo vacío.").max(2000).nullable(),
   estimatedAmount: z.string().regex(/^\d{1,10}(\.\d{1,2})?$/).nullable(),
   currencyCode: z.string().regex(/^[A-Z]{3}$/).nullable(),
   probability: z.number().int().min(0).max(100).nullable(),

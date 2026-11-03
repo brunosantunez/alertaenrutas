@@ -149,6 +149,31 @@ button {
   to { opacity: 1; transform: translateY(0); }
 }
 
+.loading-spinner {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: loading-spin 700ms linear infinite;
+}
+
+.loading-skeleton {
+  background: linear-gradient(90deg, #e5e9e6 25%, #f2e7d5 50%, #e5e9e6 75%);
+  background-size: 200% 100%;
+  animation: loading-sweep 1.6s ease-in-out infinite;
+}
+
+@keyframes loading-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes loading-sweep {
+  to { background-position-x: -200%; }
+}
+
 .map-grid {
   background-image:
     linear-gradient(to right, rgb(93 115 122 / 0.2) 1px, transparent 1px),

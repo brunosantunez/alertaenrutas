@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation"
 import { useState, type FormEvent } from "react"
 import { useTRPC } from "@/lib/trpc"
 import { Field } from "./Field"
+import { InlineSpinner } from "./LoadingStates"
 
 export function RegisterForm() {
   const trpc = useTRPC()
@@ -43,7 +44,7 @@ export function RegisterForm() {
           <Field label="Email" id="registration-email"><input id="registration-email" data-testid="registration-email" type="email" required autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} className="form-input" /></Field>
           <Field label="Contraseña (mínimo 12 caracteres)" id="registration-password"><input id="registration-password" data-testid="registration-password" type="password" required minLength={12} maxLength={128} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} className="form-input" /></Field>
           {feedback && <p role="alert" className="text-sm font-semibold text-danger">{feedback}</p>}
-          <button type="submit" data-testid="registration-submit" disabled={register.isPending} className="w-full rounded-xl bg-pine px-4 py-3 font-bold text-white disabled:opacity-60">{register.isPending ? "Registrando..." : "Crear cuenta ciudadana"}</button>
+          <button type="submit" data-testid="registration-submit" disabled={register.isPending} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-pine px-4 py-3 font-bold text-white disabled:opacity-60">{register.isPending && <InlineSpinner />}{register.isPending ? "Registrando cuenta" : "Crear cuenta ciudadana"}</button>
         </form>
         <Link href="/login" className="mt-5 inline-block text-sm font-semibold text-pine underline">Ya tengo cuenta</Link>
       </section>

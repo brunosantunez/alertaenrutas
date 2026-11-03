@@ -13,7 +13,7 @@ const createTaskSchema = z.object({
   opportunityId: z.uuid().nullable(),
   incidentId: z.uuid().nullable(),
   title: z.string().trim().min(2).max(160),
-  description: z.string().trim().min(2).max(2000).nullable(),
+  description: z.string().trim().min(2, "Escribí al menos 2 caracteres o dejá el campo vacío.").max(2000).nullable(),
   priority: prioritySchema,
   dueAt: z.iso.datetime(),
 })

@@ -13,7 +13,7 @@ const createInteractionSchema = z.object({
   type: interactionTypeSchema,
   status: interactionStatusSchema,
   summary: z.string().trim().min(2).max(2000),
-  outcome: z.string().trim().min(2).max(2000).nullable(),
+  outcome: z.string().trim().min(2, "Escribí al menos 2 caracteres o dejá el campo vacío.").max(2000).nullable(),
   nextContactAt: z.iso.datetime().nullable(),
 })
 

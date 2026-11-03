@@ -15,7 +15,7 @@ const clientFieldsSchema = z.object({
   name: z.string().trim().min(2).max(160),
   legalName: z.string().trim().min(2).max(160),
   personType: clientPersonTypeSchema,
-  taxId: z.string().regex(/^\d{11}$/, "CUIT must contain 11 digits").nullable(),
+  taxId: z.string().regex(/^\d{11}$/, "El CUIT debe tener 11 dígitos, sin guiones ni espacios.").nullable(),
   email: z.email().max(255),
   phone: z.string().trim().min(6).max(30),
   address: z.string().trim().min(5).max(200),
@@ -33,7 +33,7 @@ const setDistrictsSchema = z.object({ id: z.uuid(), districtIds: z.array(z.uuid(
 async function requireActiveDistrict(districtId: string): Promise<void> {
   const district = await getDb().district.findUnique({ where: { id: districtId }, select: { active: true } })
   if (!district?.active) {
-    throw new TRPCError({ code: "BAD_REQUEST", message: `District ${districtId} is unavailable for the client record` })
+    throw new TRPCError({ code: "BAD_REQUEST", message: "El distrito principal ya no está disponible. Elegí un distrito activo." })
   }
 }
 
@@ -44,7 +44,7 @@ function recordTaxIdConflict(error: unknown, taxId: string | null): never {
   ) {
     throw new TRPCError({
       code: "CONFLICT",
-      message: `CUIT ${taxId ?? "provided"} is already assigned to another client`,
+      message: `El CUIT ${taxId ?? "ingresado"} ya está asociado a otro cliente. Revisá el número o dejá el campo vacío.`,
       cause: error,
     })
   }
@@ -102,7 +102,7 @@ export const organizationsRouter = router({
     const existing = await getDb().organization.findUnique({ where: { id: input.id }, select: { status: true } })
     if (!existing) throw new TRPCError({ code: "NOT_FOUND", message: `Organization ${input.id} was not found` })
     if (existing.status === "ACTIVE" && input.profile === null) {
-      throw new TRPCError({ code: "PRECONDITION_FAILED", message: `Active organization ${input.id} needs an operational profile` })
+      throw new TRPCError({ code: "PRECONDITION_FAILED", message: "El acceso institucional está activo. Elegí un perfil operativo antes de guardar." })
     }
     const assignedIncidents = await getDb().incident.findMany({
       where: { assignedOrganizationId: input.id, status: { notIn: [...terminalIncidentStatuses] } },
@@ -112,7 +112,7 @@ export const organizationsRouter = router({
     if (incompatible) {
       throw new TRPCError({
         code: "PRECONDITION_FAILED",
-        message: `Organization ${input.id} has active incident AR-${incompatible.number}, incompatible with profile ${input.profile ?? "none"}`,
+        message: `No podés cambiar el perfil mientras la alerta AR-${incompatible.number} siga activa. Cerrala o reasignala primero.`,
       })
     }
     try {
@@ -144,9 +144,9 @@ export const organizationsRouter = router({
       getDb().incident.findMany({ where: { assignedOrganizationId: input.id, status: { notIn: [...terminalIncidentStatuses] } }, select: { number: true, districtId: true } }),
     ])
     if (!organization) throw new TRPCError({ code: "NOT_FOUND", message: `Organization ${input.id} was not found` })
-    if (districts.length !== districtIds.length) throw new TRPCError({ code: "BAD_REQUEST", message: `One or more districts are unavailable for organization ${input.id}` })
+    if (districts.length !== districtIds.length) throw new TRPCError({ code: "BAD_REQUEST", message: "Uno o más distritos ya no están disponibles. Actualizá la lista y elegí distritos activos." })
     const uncovered = activeIncidents.find((incident) => !districtIds.includes(incident.districtId))
-    if (uncovered) throw new TRPCError({ code: "PRECONDITION_FAILED", message: `Organization ${input.id} has active incident AR-${uncovered.number} in a district being removed` })
+    if (uncovered) throw new TRPCError({ code: "PRECONDITION_FAILED", message: `No podés quitar esta cobertura mientras la alerta AR-${uncovered.number} siga activa en ese distrito. Cerrala o reasignala primero.` })
     return getDb().$transaction(async (tx) => {
       await tx.organizationDistrict.deleteMany({ where: { organizationId: input.id } })
       await tx.organizationDistrict.createMany({ data: districtIds.map((districtId) => ({ organizationId: input.id, districtId })) })

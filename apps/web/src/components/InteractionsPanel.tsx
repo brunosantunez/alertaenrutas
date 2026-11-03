@@ -103,7 +103,8 @@ export function InteractionsPanel({ organizationId, contacts }: { organizationId
           <textarea id="interaction-summary" data-testid="interaction-summary" required minLength={2} maxLength={2000} rows={3} value={form.summary} onChange={(event) => setForm({ ...form, summary: event.target.value })} className="form-input" />
         </Field>
         <Field label="Resultado" id="interaction-outcome">
-          <textarea id="interaction-outcome" maxLength={2000} rows={3} value={form.outcome} onChange={(event) => setForm({ ...form, outcome: event.target.value })} className="form-input" />
+          <textarea id="interaction-outcome" minLength={2} maxLength={2000} rows={3} value={form.outcome} onChange={(event) => setForm({ ...form, outcome: event.target.value })} className="form-input" />
+          <span className="mt-1 block text-xs text-ink-muted">Opcional. Si escribís algo, usá al menos 2 caracteres.</span>
         </Field>
         <Field label="Próximo contacto" id="interaction-next-contact">
           <input id="interaction-next-contact" type="datetime-local" value={form.nextContactAt} onChange={(event) => setForm({ ...form, nextContactAt: event.target.value })} className="form-input" />

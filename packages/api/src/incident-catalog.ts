@@ -23,10 +23,10 @@ export const incidentCatalogRouter = router({
     description: z.string().trim().max(2000).nullable(),
   })).mutation(async ({ input }) => {
     try {
-      return await getDb().district.create({ data: { name: input.name } })
+      return await getDb().district.create({ data: input })
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-        throw new TRPCError({ code: "CONFLICT", message: `District ${input.name} already exists`, cause: error })
+        throw new TRPCError({ code: "CONFLICT", message: `Ya existe un distrito llamado "${input.name}". Elegí otro nombre.`, cause: error })
       }
       throw error
     }
@@ -42,10 +42,10 @@ export const incidentCatalogRouter = router({
       return await getDb().district.update({ where: { id }, data })
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-        throw new TRPCError({ code: "CONFLICT", message: `District ${input.name} already exists`, cause: error })
+        throw new TRPCError({ code: "CONFLICT", message: `Ya existe un distrito llamado "${input.name}". Elegí otro nombre.`, cause: error })
       }
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
-        throw new TRPCError({ code: "NOT_FOUND", message: `District ${id} was not found`, cause: error })
+        throw new TRPCError({ code: "NOT_FOUND", message: "No se encontró el distrito que querés editar.", cause: error })
       }
       throw error
     }

@@ -25,14 +25,14 @@ function imageExtension(bytes: Uint8Array): { extension: string; mimeType: strin
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }): Promise<Response> {
   const actor = await getCurrentActor()
-  if (!actor) return Response.json({ error: "Sign in to upload a photo" }, { status: 401 })
+  if (!actor) return Response.json({ error: "Iniciá sesión para subir una foto." }, { status: 401 })
   const { id } = await context.params
   let incident: Awaited<ReturnType<typeof requireVisibleIncident>>
   try {
     incident = await requireVisibleIncident(actor, id)
   } catch (error) {
     if (error instanceof TRPCError && error.code === "NOT_FOUND") {
-      return Response.json({ error: `Incident ${id} is not available to this account` }, { status: 404 })
+      return Response.json({ error: "La alerta no está disponible para tu cuenta." }, { status: 404 })
     }
     throw error
   }
@@ -44,23 +44,20 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   }
   const limit = await consumeRateLimit("incident-photo", actor.id, 12, 60 * 60 * 1000)
   if (!limit.allowed) return Response.json({ error: `Alcanzaste el límite de 12 cargas de fotos por hora. Probá nuevamente en ${Math.ceil(limit.retryAfterSeconds / 60)} minutos` }, { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } })
-  const photoCount = await getDb().incidentPhoto.count({ where: { incidentId: id } })
-  if (photoCount >= 3) return Response.json({ error: `Incident ${id} already has three photos` }, { status: 409 })
-
   const form = await request.formData()
   const photo = form.get("photo")
   const description = form.get("description")
-  if (!(photo instanceof File)) return Response.json({ error: "A photo file is required" }, { status: 400 })
+  if (!(photo instanceof File)) return Response.json({ error: "Seleccioná una foto para subir." }, { status: 400 })
   if (description !== null && (typeof description !== "string" || description.trim().length > 255)) {
-    return Response.json({ error: "Photo description must contain at most 255 characters" }, { status: 400 })
+    return Response.json({ error: "La descripción de la foto no puede superar los 255 caracteres." }, { status: 400 })
   }
   if (photo.size === 0 || photo.size > maximumPhotoBytes) {
-    return Response.json({ error: `Photo size must be between 1 and ${maximumPhotoBytes} bytes` }, { status: 400 })
+    return Response.json({ error: "La foto debe pesar más de 0 y hasta 5 MB." }, { status: 400 })
   }
   const bytes = new Uint8Array(await photo.arrayBuffer())
   const format = imageExtension(bytes)
   if (!format || photo.type !== format.mimeType) {
-    return Response.json({ error: "Photo must be a valid JPEG, PNG or WebP image" }, { status: 400 })
+    return Response.json({ error: "El archivo debe ser una imagen JPEG, PNG o WebP válida." }, { status: 400 })
   }
   const storageKey = `${randomUUID()}.${format.extension}`
   const uploadDirectory = incidentPhotoDirectory()
@@ -68,20 +65,41 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   await mkdir(uploadDirectory, { recursive: true })
   await writeFile(filePath, bytes, { flag: "wx" })
   try {
-    const saved = await getDb().incidentPhoto.create({
-      data: {
-        incidentId: id,
-        uploadedById: actor.id,
-        storageKey,
-        originalName: photo.name.slice(0, 255),
-        description: typeof description === "string" && description.trim() ? description.trim() : null,
-        mimeType: format.mimeType,
-        byteSize: photo.size,
-      },
+    const saved = await getDb().$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "Incident" WHERE "id" = ${id}::uuid FOR UPDATE`
+      const current = await tx.incident.findUniqueOrThrow({ where: { id } })
+      if (isTerminalIncidentStatus(current.status)) {
+        throw new TRPCError({ code: "CONFLICT", message: `La alerta AR-${current.number} está cerrada y no admite más fotos.` })
+      }
+      if (actor.role === "ORGANIZATION_USER" && (current.assignedOrganizationId !== actor.organizationId || current.assignedUserId !== actor.id)) {
+        throw new TRPCError({ code: "FORBIDDEN", message: `La asignación de AR-${current.number} cambió. Recargá la ficha antes de agregar fotos.` })
+      }
+      if (actor.role === "CITIZEN" && current.reportedById !== actor.id) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "La alerta no está disponible para tu cuenta." })
+      }
+      const photoCount = await tx.incidentPhoto.count({ where: { incidentId: id } })
+      if (photoCount >= 3) {
+        throw new TRPCError({ code: "CONFLICT", message: `La alerta AR-${current.number} ya tiene el máximo de 3 fotos.` })
+      }
+      return tx.incidentPhoto.create({
+        data: {
+          incidentId: id,
+          uploadedById: actor.id,
+          storageKey,
+          originalName: photo.name.slice(0, 255),
+          description: typeof description === "string" && description.trim() ? description.trim() : null,
+          mimeType: format.mimeType,
+          byteSize: photo.size,
+        },
+      })
     })
     return Response.json({ id: saved.id, originalName: saved.originalName }, { status: 201 })
   } catch (error) {
     await unlink(filePath)
+    if (error instanceof TRPCError && ["CONFLICT", "FORBIDDEN", "NOT_FOUND"].includes(error.code)) {
+      const status = error.code === "CONFLICT" ? 409 : error.code === "FORBIDDEN" ? 403 : 404
+      return Response.json({ error: error.message }, { status })
+    }
     throw error
   }
 }

@@ -4,7 +4,9 @@ import type { Actor } from "@alerta/api"
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { incidentKindsByProfile, incidentStatusLabels, isTerminalIncidentStatus, type IncidentKind, type IncidentStatus } from "@alerta/shared"
 import { useState } from "react"
+import { readIncidentPhotoError } from "@/lib/incident-photo-error"
 import { useTRPC } from "@/lib/trpc"
+import { DetailSkeleton, InlineSpinner } from "./LoadingStates"
 
 export function IncidentDetails({ actor, id }: { actor: Actor; id: string }) {
   const trpc = useTRPC()
@@ -45,7 +47,7 @@ export function IncidentDetails({ actor, id }: { actor: Actor; id: string }) {
       form.append("photo", photo)
       form.append("description", photoDescription)
       const response = await fetch(`/api/incidents/${id}/photos`, { method: "POST", body: form })
-      if (!response.ok) throw new Error(`No se pudo guardar la foto (${response.status}): ${await response.text()}`)
+      if (!response.ok) throw new Error(`No se pudo guardar la foto (${response.status}): ${await readIncidentPhotoError(response)}`)
       setPhoto(null)
       setPhotoDescription("")
       setFeedback("Foto agregada.")
@@ -59,7 +61,7 @@ export function IncidentDetails({ actor, id }: { actor: Actor; id: string }) {
 
   return (
     <section className="rounded-2xl border border-line bg-white p-5 shadow-card sm:p-7">
-      {incident.isPending && <p className="text-sm text-ink-muted">Cargando detalle...</p>}
+      {incident.isPending && <DetailSkeleton />}
       {incident.error && <p role="alert" className="text-sm text-danger">{incident.error.message}</p>}
       {incident.data && (
         <>
@@ -80,13 +82,13 @@ export function IncidentDetails({ actor, id }: { actor: Actor; id: string }) {
           )}
           {actor.role === "SUPER_ADMIN" && !isTerminalIncidentStatus(incident.data.status) && <AdminDisposition id={id} districtId={incident.data.districtId} onSaved={refreshIncident} />}
           {actor.role === "ORGANIZATION_USER" && !isTerminalIncidentStatus(incident.data.status) && !incident.data.assignedUser && (
-            <button type="button" onClick={() => claim.mutate({ id })} disabled={claim.isPending} className="mt-5 rounded-xl border border-line px-4 py-2.5 text-sm font-bold text-pine hover:bg-mist disabled:opacity-60">Tomar asignación</button>
+            <button type="button" onClick={() => claim.mutate({ id })} disabled={claim.isPending} className="mt-5 inline-flex items-center gap-2 rounded-xl border border-line px-4 py-2.5 text-sm font-bold text-pine hover:bg-mist disabled:opacity-60">{claim.isPending && <InlineSpinner />}Tomar asignación</button>
           )}
           {actor.role === "ORGANIZATION_USER" && !isTerminalIncidentStatus(incident.data.status) && incident.data.assignedUserId !== actor.id && <p className="mt-4 text-sm text-ink-muted">Solo el responsable que tomó la asignación puede avanzar el estado.</p>}
           {actor.role !== "CITIZEN" && !isTerminalIncidentStatus(incident.data.status) && (actor.role === "SUPER_ADMIN" || incident.data.assignedUserId === actor.id) && (
             <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-line pt-5">
               <span className="text-sm font-bold">Siguiente estado</span>
-              {nextStatus(incident.data.status) && <button type="button" data-testid="advance-incident-status" onClick={() => updateStatus.mutate({ id, status: nextStatus(incident.data.status) as IncidentStatus, note: null })} disabled={updateStatus.isPending} className="rounded-xl bg-pine px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60">{incidentStatusLabels[nextStatus(incident.data.status) as IncidentStatus]}</button>}
+              {nextStatus(incident.data.status) && <button type="button" data-testid="advance-incident-status" onClick={() => updateStatus.mutate({ id, status: nextStatus(incident.data.status) as IncidentStatus, note: null })} disabled={updateStatus.isPending} className="inline-flex items-center gap-2 rounded-xl bg-pine px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60">{updateStatus.isPending && <InlineSpinner />}{incidentStatusLabels[nextStatus(incident.data.status) as IncidentStatus]}</button>}
             </div>
           )}
 
@@ -96,7 +98,7 @@ export function IncidentDetails({ actor, id }: { actor: Actor; id: string }) {
               {incident.data.photos.map((item) => <a key={item.id} href={`/api/incidents/photos/${item.id}`} target="_blank" rel="noreferrer" className="rounded-lg border border-line px-3 py-2 text-sm font-semibold text-pine underline">{item.description ?? item.originalName}</a>)}
               {incident.data.photos.length === 0 && <p className="text-sm text-ink-muted">Sin fotos.</p>}
             </div>
-            {incident.data.photos.length < 3 && !isTerminalIncidentStatus(incident.data.status) && (actor.role !== "ORGANIZATION_USER" || incident.data.assignedUserId === actor.id) && <div className="mt-4 flex flex-wrap items-center gap-2"><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Nueva foto" onChange={(event) => setPhoto(event.target.files?.[0] ?? null)} className="form-input max-w-xs" /><input aria-label="Descripción de la nueva foto" maxLength={255} value={photoDescription} onChange={(event) => setPhotoDescription(event.target.value)} placeholder="Descripción (opcional)" className="form-input max-w-xs" /><button type="button" onClick={uploadPhoto} disabled={!photo || uploading} className="rounded-xl border border-line px-4 py-2 text-sm font-bold text-pine disabled:opacity-60">Agregar foto</button></div>}
+            {incident.data.photos.length < 3 && !isTerminalIncidentStatus(incident.data.status) && (actor.role !== "ORGANIZATION_USER" || incident.data.assignedUserId === actor.id) && <div className="mt-4 flex flex-wrap items-center gap-2"><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Nueva foto" onChange={(event) => setPhoto(event.target.files?.[0] ?? null)} className="form-input max-w-xs" /><input aria-label="Descripción de la nueva foto" maxLength={255} value={photoDescription} onChange={(event) => setPhotoDescription(event.target.value)} placeholder="Descripción (opcional)" className="form-input max-w-xs" /><button type="button" onClick={uploadPhoto} disabled={!photo || uploading} className="inline-flex items-center gap-2 rounded-xl border border-line px-4 py-2 text-sm font-bold text-pine disabled:opacity-60">{uploading && <InlineSpinner />}Agregar foto</button></div>}
           </div>
 
           <div className="mt-6 grid gap-5 border-t border-line pt-5 lg:grid-cols-2">
@@ -136,7 +138,7 @@ function AdminAssignment({ id, incidentKind, districtId, organizationId, setOrga
           {eligible.map((organization) => <option key={organization.id} value={organization.id}>{organization.name}</option>)}
         </select>
       </label>
-      <button type="button" onClick={submit} disabled={!organizationId || pending} className="rounded-xl bg-pine px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60">Derivar</button>
+      <button type="button" onClick={submit} disabled={!organizationId || pending} className="inline-flex items-center gap-2 rounded-xl bg-pine px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60">{pending && <InlineSpinner />}Derivar</button>
       {organizations.error && <p role="alert" className="text-sm text-danger">{organizations.error.message}</p>}
     </div>
   )

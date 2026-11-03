@@ -7,6 +7,7 @@ import { useState } from "react"
 import { useTRPC } from "@/lib/trpc"
 import { OrganizationDetails } from "./OrganizationDetails"
 import { OrganizationRegistrationForm } from "./OrganizationRegistrationForm"
+import { ListSkeleton } from "./LoadingStates"
 
 export function CrmView({ actor }: { actor: Extract<Actor, { role: "SUPER_ADMIN" }> }) {
   const trpc = useTRPC()
@@ -71,7 +72,7 @@ export function CrmView({ actor }: { actor: Extract<Actor, { role: "SUPER_ADMIN"
           <h3 className="font-bold">Directorio de clientes</h3>
           <p className="mt-1 text-xs text-ink-faint">Fichas institucionales, responsables y estado de acceso.</p>
         </div>
-        {organizations.isPending && <p className="p-6 text-sm text-ink-muted">Cargando organismos...</p>}
+        {organizations.isPending && <div className="p-5"><ListSkeleton /></div>}
         {organizations.error && <p role="alert" className="p-6 text-sm text-danger">{organizations.error.message}</p>}
         {organizations.data?.length === 0 && <p className="p-6 text-sm text-ink-muted">Aún no hay clientes. Creá la primera ficha desde el botón superior.</p>}
         <div className="grid gap-4 p-5 md:grid-cols-2">

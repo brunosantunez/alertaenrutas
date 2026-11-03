@@ -7,6 +7,7 @@ import { useState } from "react"
 import { useTRPC } from "@/lib/trpc"
 import { IncidentDetails } from "./IncidentDetails"
 import { IncidentReportForm } from "./IncidentReportForm"
+import { ListSkeleton } from "./LoadingStates"
 
 export function IncidentsView({ actor }: { actor: Actor }) {
   const trpc = useTRPC()
@@ -53,7 +54,7 @@ export function IncidentsView({ actor }: { actor: Actor }) {
         <select aria-label="Filtrar por gravedad" value={severity} onChange={(event) => setSeverity(event.target.value as IncidentSeverity | "")} className="form-input"><option value="">Todas las gravedades</option>{incidentSeverities.map((value) => <option key={value} value={value}>{incidentSeverityLabels[value]}</option>)}</select>
       </section>
       {(districts.error || types.error || incidents.error) && <p role="alert" className="mb-5 text-sm text-danger">{districts.error?.message ?? types.error?.message ?? incidents.error?.message}</p>}
-      {incidents.isPending && <p className="text-sm text-ink-muted">Cargando alertas...</p>}
+      {incidents.isPending && <ListSkeleton />}
       {items.length === 0 && !incidents.isPending && !incidents.error && <p className="rounded-2xl border border-dashed border-sage bg-white p-8 text-center text-sm text-ink-muted">No hay alertas para estos filtros.</p>}
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(20rem,0.9fr)]">
         <section className="space-y-3" aria-label="Lista de alertas">

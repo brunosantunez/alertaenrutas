@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation"
 import { useEffect, useState, type FormEvent } from "react"
 import { useTRPC } from "@/lib/trpc"
 import { Field } from "./Field"
+import { DetailSkeleton, InlineSpinner } from "./LoadingStates"
 
 type ProfileForm = {
   name: string
@@ -58,7 +59,7 @@ export function CitizenProfileForm() {
   return (
     <section className="overflow-hidden rounded-[1.75rem] border border-line bg-white shadow-card">
       <div className="bg-pine px-6 py-7 text-white sm:px-8"><p className="text-xs font-bold uppercase tracking-[0.2em] text-mint">Cuenta ciudadana</p><h2 className="mt-2 text-2xl font-bold sm:text-3xl">Tus datos personales</h2><p className="mt-2 max-w-xl text-sm leading-6 text-white/75">Completá tu ficha una vez para poder registrar reportes. La cuenta de acceso y los datos personales se gestionan por separado.</p></div>
-      {profile.isPending && <p className="p-6 text-sm text-ink-muted">Cargando tu perfil...</p>}
+      {profile.isPending && <div className="p-6"><DetailSkeleton /></div>}
       {profile.error && <p role="alert" className="p-6 text-sm text-danger">{profile.error.message}</p>}
       {profile.data && <form data-testid="citizen-profile-form" onSubmit={submit} className="p-6 sm:p-8">
         <div className="mb-6 flex flex-wrap justify-between gap-3 rounded-xl border border-line bg-canvas p-4 text-sm"><span><strong>Email de acceso:</strong> {profile.data.email}</span><span className="font-semibold text-fern">{profile.data.lastName && profile.data.dni && profile.data.phone && profile.data.sex && profile.data.birthDate && profile.data.residence ? "Ficha completa" : "Ficha pendiente"}</span></div>
@@ -72,7 +73,7 @@ export function CitizenProfileForm() {
           <div className="sm:col-span-2"><Field label="Localidad y provincia de residencia" id="profile-residence"><input id="profile-residence" data-testid="profile-residence" required minLength={3} maxLength={200} autoComplete="address-level2" placeholder="Ej. Posadas, Misiones" value={form.residence} onChange={(event) => setForm({ ...form, residence: event.target.value })} className="form-input" /></Field></div>
         </div>
         {updateProfile.error && <p role="alert" className="mt-5 rounded-xl bg-danger-bg px-4 py-3 text-sm text-danger">{updateProfile.error.message}</p>}
-        <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6"><p className="max-w-sm text-sm text-ink-muted">Podrás volver a esta ficha desde «Mi perfil» cuando necesites actualizar tus datos.</p><button type="submit" data-testid="save-citizen-profile" disabled={updateProfile.isPending} className="rounded-xl bg-pine px-5 py-3 text-sm font-bold text-white hover:bg-pine-soft disabled:opacity-60">{updateProfile.isPending ? "Guardando..." : "Guardar y continuar"}</button></div>
+        <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6"><p className="max-w-sm text-sm text-ink-muted">Podrás volver a esta ficha desde «Mi perfil» cuando necesites actualizar tus datos.</p><button type="submit" data-testid="save-citizen-profile" disabled={updateProfile.isPending} className="inline-flex items-center gap-2 rounded-xl bg-pine px-5 py-3 text-sm font-bold text-white hover:bg-pine-soft disabled:opacity-60">{updateProfile.isPending && <InlineSpinner />}{updateProfile.isPending ? "Guardando perfil" : "Guardar y continuar"}</button></div>
       </form>}
     </section>
   )

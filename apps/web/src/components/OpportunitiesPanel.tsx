@@ -98,7 +98,8 @@ export function OpportunitiesPanel({ organizationId, contacts }: { organizationI
           </select>
         </Field>
         <Field label="Descripción" id="opportunity-description">
-          <textarea id="opportunity-description" maxLength={2000} rows={3} value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} className="form-input" />
+          <textarea id="opportunity-description" minLength={2} maxLength={2000} rows={3} value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} className="form-input" />
+          <span className="mt-1 block text-xs text-ink-muted">Opcional. Si escribís algo, usá al menos 2 caracteres.</span>
         </Field>
         <Field label="Monto estimado (opcional)" id="opportunity-amount"><input id="opportunity-amount" data-testid="opportunity-amount" type="number" min="0" step="0.01" value={form.estimatedAmount} onChange={(event) => setForm({ ...form, estimatedAmount: event.target.value })} className="form-input" /></Field>
         <Field label="Moneda" id="opportunity-currency"><select id="opportunity-currency" value={form.currencyCode} onChange={(event) => setForm({ ...form, currencyCode: event.target.value })} className="form-input"><option value="ARS">ARS</option><option value="USD">USD</option></select></Field>

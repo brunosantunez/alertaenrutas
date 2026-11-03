@@ -89,6 +89,7 @@ export function ClientProfileForm({ client, onSaved }: { client: ClientRecord; o
         </div>
         <div className="mt-5 grid gap-2 rounded-xl border border-line bg-canvas p-4 text-xs text-ink-muted sm:grid-cols-2"><p><strong>ID:</strong> {client.id}</p><p><strong>Estado:</strong> {client.status}</p><p><strong>Responsable CRM:</strong> {client.crmOwner?.name ?? "Sin asignar"}</p><p><strong>Actualización:</strong> {new Date(client.updatedAt).toLocaleString("es-AR")}</p></div>
         {districts.error && <p role="alert" className="mt-4 text-sm text-danger">{districts.error.message}</p>}
+        {districts.data?.length === 0 && <p role="status" className="mt-4 text-sm text-caution">No hay distritos activos. Creá o activá uno en Administración para guardar la ficha.</p>}
         {feedback && <p role="status" className="mt-4 text-sm text-success">{feedback}</p>}
         {updateClient.error && <p role="alert" className="mt-4 text-sm text-danger">{updateClient.error.message}</p>}
         <button type="submit" disabled={updateClient.isPending || !districts.data?.length} className="mt-5 rounded-xl bg-pine px-5 py-3 text-sm font-bold text-white hover:bg-pine-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fern disabled:opacity-60">{updateClient.isPending ? "Guardando..." : "Guardar ficha"}</button>
