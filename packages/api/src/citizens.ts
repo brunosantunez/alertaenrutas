@@ -1,16 +1,11 @@
 import { hash } from "bcryptjs"
 import { TRPCError } from "@trpc/server"
 import { getDb, Prisma } from "@alerta/db"
-import { citizenSexSchema } from "@alerta/shared"
+import { citizenSexSchema, registrationSchema } from "@alerta/shared"
 import { z } from "zod"
 import { protectedProcedure, publicProcedure, router } from "./trpc"
 import { consumeRateLimit } from "./rate-limit"
 
-const registrationSchema = z.object({
-  name: z.string().trim().min(2).max(160),
-  email: z.email().max(255),
-  password: z.string().min(12).max(128),
-})
 const profileSchema = z.object({
   name: z.string().trim().min(2).max(160),
   lastName: z.string().trim().min(2).max(160),

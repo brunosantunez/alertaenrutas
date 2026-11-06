@@ -1,5 +1,11 @@
 import { z } from "zod"
 
+export const registrationSchema = z.object({
+  name: z.string().trim().min(2, "Escribí tu nombre con al menos 2 caracteres.").max(160, "El nombre es demasiado largo."),
+  email: z.email("Ingresá un email válido, por ejemplo nombre@correo.com.").max(255, "El email es demasiado largo."),
+  password: z.string().min(12, "La contraseña necesita al menos 12 caracteres.").max(128, "La contraseña admite hasta 128 caracteres."),
+})
+
 export const operationalProfiles = [
   "POLICE",
   "FIREFIGHTER",

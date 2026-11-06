@@ -3,7 +3,7 @@
 import { signIn } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { useState, type FormEvent } from "react"
+import { useEffect, useState, type FormEvent } from "react"
 import { InlineSpinner } from "./LoadingStates"
 
 export function LoginForm() {
@@ -12,6 +12,18 @@ export function LoginForm() {
   const [password, setPassword] = useState("")
   const [error, setError] = useState("")
   const [submitting, setSubmitting] = useState(false)
+  const [lockUntil, setLockUntil] = useState<number>(0)
+  const [secondsLeft, setSecondsLeft] = useState<number>(0)
+
+  useEffect(() => {
+    if (lockUntil === 0) return
+    const timer = window.setInterval(() => {
+      const remaining = Math.max(0, Math.ceil((lockUntil - Date.now()) / 1000))
+      setSecondsLeft(remaining)
+      if (remaining === 0) window.clearInterval(timer)
+    }, 1000)
+    return () => window.clearInterval(timer)
+  }, [lockUntil])
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault()
@@ -24,13 +36,21 @@ export function LoginForm() {
         redirect: false,
       })
       if (result?.error) {
-        setError(result.code === "rate_limited" ? "Se alcanzó el límite de intentos de acceso. Probá nuevamente dentro de 15 minutos." : "Email o contraseña incorrectos, o cuenta inactiva.")
+        if (result.code === "rate_limited" || result.code === "invalid_0") {
+          setLockUntil(Date.now() + 60_000)
+          setSecondsLeft(60)
+          setError("Llegaste a 3 intentos fallidos. Probá de nuevo dentro de un minuto.")
+        } else if (result.code === "invalid_1" || result.code === "invalid_2") {
+          setError(`Email o contraseña incorrectos. Te quedan ${result.code.slice(-1)} intentos.`)
+        } else {
+          setError("No pudimos iniciar sesión. Revisá tu email y contraseña.")
+        }
         return
       }
       router.replace("/")
       router.refresh()
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "No se pudo iniciar sesión.")
+    } catch {
+      setError("No pudimos conectar con el servidor. Probá de nuevo.")
     } finally {
       setSubmitting(false)
     }
@@ -58,8 +78,8 @@ export function LoginForm() {
             <input id="login-password" data-testid="login-password" type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} className="w-full rounded-xl border border-line bg-canvas px-4 py-3 text-ink outline-none focus:border-fern focus:ring-2 focus:ring-mint" />
           </div>
           {error && <p role="alert" className="rounded-xl bg-danger-bg px-4 py-3 text-sm font-semibold text-danger">{error}</p>}
-          <button data-testid="login-submit" type="submit" disabled={submitting} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-pine px-4 py-3 font-bold text-white transition hover:bg-pine-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fern disabled:opacity-60">
-            {submitting && <InlineSpinner />}{submitting ? "Iniciando sesión" : "Iniciar sesión"}
+          <button data-testid="login-submit" type="submit" disabled={submitting || secondsLeft > 0} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-pine px-4 py-3 font-bold text-white transition hover:bg-pine-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fern disabled:opacity-60">
+            {submitting && <InlineSpinner />}{submitting ? "Iniciando sesión" : secondsLeft > 0 ? `Intentá de nuevo en ${secondsLeft} s` : "Iniciar sesión"}
           </button>
         </form>
         <Link href="/registro" className="mt-5 inline-block text-sm font-semibold text-pine underline">Crear cuenta ciudadana</Link>

@@ -2,6 +2,7 @@ import { TRPCError } from "@trpc/server"
 import { getDb } from "@alerta/db"
 import { z } from "zod"
 import { requireContactInOrganization, requireOrganization } from "./crm-relations"
+import { notifyOpportunityCreated, readOpportunityWebhookConfig } from "./opportunity-notification"
 import { router, superAdminProcedure } from "./trpc"
 
 const stageSchema = z.enum(["OPEN", "IN_PROGRESS", "WON", "LOST"])
@@ -35,9 +36,10 @@ export const opportunitiesRouter = router({
     })
   }),
   create: superAdminProcedure.input(createOpportunitySchema).mutation(async ({ ctx, input }) => {
-    await requireOrganization(input.organizationId)
+    const organization = await requireOrganization(input.organizationId)
     await requireContactInOrganization(input.contactId, input.organizationId)
-    return getDb().opportunity.create({
+    const webhook = readOpportunityWebhookConfig()
+    const opportunity = await getDb().opportunity.create({
       data: {
         organizationId: input.organizationId,
         contactId: input.contactId,
@@ -50,6 +52,15 @@ export const opportunitiesRouter = router({
         expectedCloseOn: input.expectedCloseOn === null ? null : new Date(`${input.expectedCloseOn}T00:00:00.000Z`),
       },
     })
+    if (webhook) {
+      ctx.afterResponse(() => notifyOpportunityCreated(webhook, {
+        opportunityId: opportunity.id,
+        nombreCliente: organization.name,
+        emailCliente: webhook.recipientEmail,
+        tituloOportunidad: opportunity.title,
+      }))
+    }
+    return opportunity
   }),
   updateStage: superAdminProcedure.input(updateStageSchema).mutation(async ({ input }) => {
     const result = await getDb().opportunity.updateMany({

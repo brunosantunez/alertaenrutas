@@ -1,7 +1,7 @@
 import { initTRPC, TRPCError } from "@trpc/server"
 import type { Actor } from "./auth"
 
-export type ApiContext = { actor: Actor | null }
+export type ApiContext = { actor: Actor | null; afterResponse: (task: () => Promise<void>) => void }
 
 const t = initTRPC.context<ApiContext>().create()
 

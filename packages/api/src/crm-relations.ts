@@ -1,14 +1,15 @@
 import { TRPCError } from "@trpc/server"
 import { getDb } from "@alerta/db"
 
-export async function requireOrganization(organizationId: string): Promise<void> {
+export async function requireOrganization(organizationId: string): Promise<{ name: string }> {
   const organization = await getDb().organization.findUnique({
     where: { id: organizationId },
-    select: { id: true },
+    select: { name: true },
   })
   if (!organization) {
     throw new TRPCError({ code: "NOT_FOUND", message: `Organization ${organizationId} was not found` })
   }
+  return organization
 }
 
 export async function requireContactInOrganization(

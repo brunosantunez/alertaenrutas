@@ -3,11 +3,32 @@ import { getDb } from "@alerta/db"
 
 export type RateLimitResult = { allowed: boolean; retryAfterSeconds: number }
 
+function rateLimitKey(scope: string, identity: string): string {
+  const digest = createHash("sha256").update(identity.trim().toLowerCase()).digest("hex")
+  return `${scope}:${digest}`
+}
+
+export async function readLoginFailures(email: string): Promise<{ count: number; retryAfterSeconds: number }> {
+  const current = await getDb().rateLimitWindow.findUnique({ where: { key: rateLimitKey("login-failure", email) } })
+  if (!current || current.expiresAt <= new Date()) return { count: 0, retryAfterSeconds: 0 }
+  return { count: current.count, retryAfterSeconds: Math.max(1, Math.ceil((current.expiresAt.getTime() - Date.now()) / 1000)) }
+}
+
+export async function clearLoginFailures(email: string): Promise<void> {
+  await getDb().rateLimitWindow.deleteMany({ where: { key: rateLimitKey("login-failure", email) } })
+}
+
+export async function lockLoginFailures(email: string): Promise<void> {
+  await getDb().rateLimitWindow.update({
+    where: { key: rateLimitKey("login-failure", email) },
+    data: { expiresAt: new Date(Date.now() + 60_000) },
+  })
+}
+
 export async function consumeRateLimit(scope: string, identity: string, maximum: number, windowMilliseconds: number): Promise<RateLimitResult> {
   const now = new Date()
   const expiresAt = new Date(now.getTime() + windowMilliseconds)
-  const digest = createHash("sha256").update(identity.trim().toLowerCase()).digest("hex")
-  const key = `${scope}:${digest}`
+  const key = rateLimitKey(scope, identity)
   const rows = await getDb().$queryRaw<Array<{ count: number; expiresAt: Date }>>`
     INSERT INTO "RateLimitWindow" ("key", "count", "expiresAt")
     VALUES (${key}, 1, ${expiresAt})

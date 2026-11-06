@@ -12,7 +12,7 @@ import { DetailSkeleton, InlineSpinner } from "./LoadingStates"
 type UserForm = { name: string; email: string; password: string }
 const emptyUserForm: UserForm = { name: "", email: "", password: "" }
 
-export function OrganizationDetails({ id, name }: { id: string; name: string }) {
+export function OrganizationDetails({ id }: { id: string }) {
   const trpc = useTRPC()
   const queryClient = useQueryClient()
   const organization = useQuery(trpc.organizations.get.queryOptions({ id }))
@@ -63,11 +63,13 @@ export function OrganizationDetails({ id, name }: { id: string; name: string }) 
     })
   }
 
+  if (organization.isPending) return <div className="mt-7"><DetailSkeleton /></div>
+  if (organization.error) return <p role="alert" className="mt-7 text-sm text-danger">{organization.error.message}</p>
+  if (!organization.data) throw new Error(`No se recibieron los datos del cliente ${id}.`)
+
   return (
     <>
-      {organization.isPending && <div className="mt-7"><DetailSkeleton /></div>}
-      {organization.error && <p role="alert" className="mt-7 text-sm text-danger">{organization.error.message}</p>}
-      {organization.data && <ClientProfileForm client={organization.data} onSaved={refreshOrganization} />}
+      <ClientProfileForm client={organization.data} onSaved={refreshOrganization} />
       <section className="mt-7 rounded-2xl border border-line bg-white p-5 shadow-card sm:p-7">
         <p className="text-xs font-bold uppercase tracking-widest text-fern">Acceso institucional</p>
         <h3 className="mt-2 text-xl font-bold">Usuarios y activación</h3>
@@ -101,7 +103,7 @@ export function OrganizationDetails({ id, name }: { id: string; name: string }) 
         <button type="button" onClick={() => setDistricts.mutate({ id, districtIds: selectedDistrictIds })} disabled={setDistricts.isPending} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-pine px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60">{setDistricts.isPending && <InlineSpinner />}Guardar cobertura</button>
         {setDistricts.error && <p role="alert" className="mt-3 text-sm text-danger">{setDistricts.error.message}</p>}
       </section>
-      <ContactPanel organizationId={id} organizationName={organization.data?.name ?? name} />
+      <ContactPanel organizationId={id} organizationName={organization.data.name} />
       <CrmActivityPanel organizationId={id} />
     </>
   )

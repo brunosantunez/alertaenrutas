@@ -1,6 +1,6 @@
 import NextAuth, { CredentialsSignin } from "next-auth"
 import Credentials from "next-auth/providers/credentials"
-import { authenticateUser, consumeRateLimit } from "@alerta/api"
+import { authenticateUser, clearLoginFailures, consumeRateLimit, lockLoginFailures, readLoginFailures } from "@alerta/api"
 import { z } from "zod"
 
 const credentialsSchema = z.object({
@@ -10,6 +10,14 @@ const credentialsSchema = z.object({
 
 class LoginRateLimited extends CredentialsSignin {
   code = "rate_limited"
+}
+
+class LoginInvalid extends CredentialsSignin {
+  code: string
+  constructor(remaining: number) {
+    super()
+    this.code = `invalid_${remaining}`
+  }
 }
 
 export const { auth, handlers, signIn, signOut } = NextAuth({
@@ -27,10 +35,15 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
         if (!parsed.success) return null
         const globalLimit = await consumeRateLimit("login-global", "all", 300, 15 * 60 * 1000)
         if (!globalLimit.allowed) throw new LoginRateLimited("Login limit reached globally; retry after the current 15 minute window")
-        const accountLimit = await consumeRateLimit("login-email", parsed.data.email, 10, 15 * 60 * 1000)
-        if (!accountLimit.allowed) throw new LoginRateLimited(`Login limit reached for ${parsed.data.email}; retry after the current 15 minute window`)
+        const failures = await readLoginFailures(parsed.data.email)
+        if (failures.count >= 3) throw new LoginRateLimited("Esperá un minuto antes de volver a intentar.")
         const actor = await authenticateUser(parsed.data.email, parsed.data.password)
-        if (!actor) return null
+        if (!actor) {
+          await consumeRateLimit("login-failure", parsed.data.email, 3, 60 * 1000)
+          if (failures.count === 2) await lockLoginFailures(parsed.data.email)
+          throw new LoginInvalid(2 - failures.count)
+        }
+        await clearLoginFailures(parsed.data.email)
         return { id: actor.id, name: actor.name, email: actor.email }
       },
     }),

@@ -10,7 +10,7 @@ import { incidentsRouter } from "./incidents"
 import { citizensRouter } from "./citizens"
 
 export { authenticateUser, getActorById } from "./auth"
-export { consumeRateLimit } from "./rate-limit"
+export { consumeRateLimit, readLoginFailures, clearLoginFailures, lockLoginFailures } from "./rate-limit"
 export type { Actor } from "./auth"
 export type { ApiContext } from "./trpc"
 export { requireVisibleIncident } from "./incident-access"
