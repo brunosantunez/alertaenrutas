@@ -6,7 +6,7 @@ import { signOut } from "next-auth/react"
 import { useState, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
 
-export type WorkspaceView = "dashboard" | "alerts" | "map" | "tasks" | "clients" | "admin" | "report" | "my-reports" | "profile"
+export type WorkspaceView = "dashboard" | "alerts" | "map" | "tasks" | "clients" | "admin" | "opportunities" | "report" | "my-reports" | "profile"
 
 const paths: Record<WorkspaceView, string> = {
   dashboard: "/inicio",
@@ -15,6 +15,7 @@ const paths: Record<WorkspaceView, string> = {
   tasks: "/tareas",
   clients: "/crm",
   admin: "/admin",
+  opportunities: "/oportunidades",
   report: "/reportar",
   "my-reports": "/mis-reportes",
   profile: "/mi-perfil",
@@ -27,6 +28,7 @@ const labels: Record<WorkspaceView, string> = {
   tasks: "Tareas",
   clients: "CRM",
   admin: "Administración",
+  opportunities: "Oportunidades",
   report: "Nuevo reporte",
   "my-reports": "Mis reportes",
   profile: "Mi perfil",
@@ -34,7 +36,7 @@ const labels: Record<WorkspaceView, string> = {
 
 function actorNavigation(actor: Actor): WorkspaceView[] {
   if (actor.role === "CITIZEN") return ["report", "my-reports", "profile"]
-  if (actor.role === "SUPER_ADMIN") return ["clients", "dashboard", "alerts", "map", "tasks", "admin"]
+  if (actor.role === "SUPER_ADMIN") return ["clients", "dashboard", "alerts", "map", "tasks", "admin", "opportunities"]
   return ["dashboard", "alerts", "map", "tasks"]
 }
 

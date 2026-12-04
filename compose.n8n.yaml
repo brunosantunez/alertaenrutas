@@ -2,7 +2,6 @@ services:
   web:
     environment:
       N8N_OPPORTUNITY_WEBHOOK_URL: http://n8n:5678/webhook/79246ec7-8808-46e2-bb15-dcc9e98494a8
-      N8N_TEST_RECIPIENT_EMAIL: prueba@localhost
 
   n8n:
     image: n8nio/n8n:2.46.6

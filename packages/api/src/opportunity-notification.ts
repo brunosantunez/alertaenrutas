@@ -1,26 +1,21 @@
-type OpportunityWebhookConfig = { url: string; recipientEmail: string }
+type OpportunityWebhookConfig = { url: string }
 type OpportunityCreatedPayload = {
   opportunityId: string
   nombreCliente: string
   emailCliente: string
   tituloOportunidad: string
+  asunto?: string
+  mensaje?: string
 }
 
 export function readOpportunityWebhookConfig(): OpportunityWebhookConfig | null {
   const url = process.env.N8N_OPPORTUNITY_WEBHOOK_URL
   if (!url) return null
-  const recipientEmail = process.env.N8N_TEST_RECIPIENT_EMAIL
-  if (!recipientEmail) {
-    throw new Error("N8N_TEST_RECIPIENT_EMAIL is required when N8N_OPPORTUNITY_WEBHOOK_URL is set")
-  }
   const parsedUrl = new URL(url)
   if (!['http:', 'https:'].includes(parsedUrl.protocol)) {
     throw new Error(`N8N_OPPORTUNITY_WEBHOOK_URL must use HTTP or HTTPS: ${url}`)
   }
-  if (!/^[^\s@]+@[^\s@]+$/.test(recipientEmail)) {
-    throw new Error(`N8N_TEST_RECIPIENT_EMAIL must be an email address: ${recipientEmail}`)
-  }
-  return { url: parsedUrl.toString(), recipientEmail }
+  return { url: parsedUrl.toString() }
 }
 
 async function postOpportunity(config: OpportunityWebhookConfig, payload: OpportunityCreatedPayload): Promise<void> {

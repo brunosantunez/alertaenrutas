@@ -7,9 +7,9 @@ import { Field } from "./Field"
 import type { ContactOption } from "./CrmActivityPanel"
 
 type OpportunityStage = "OPEN" | "IN_PROGRESS" | "WON" | "LOST"
-type OpportunityForm = { contactId: string; title: string; description: string; estimatedAmount: string; currencyCode: string; probability: string; expectedCloseOn: string }
+type OpportunityForm = { contactId: string; title: string; email: string; description: string; estimatedAmount: string; currencyCode: string; probability: string; expectedCloseOn: string }
 
-const emptyForm: OpportunityForm = { contactId: "", title: "", description: "", estimatedAmount: "", currencyCode: "ARS", probability: "", expectedCloseOn: "" }
+const emptyForm: OpportunityForm = { contactId: "", title: "", email: "", description: "", estimatedAmount: "", currencyCode: "ARS", probability: "", expectedCloseOn: "" }
 const stageLabels: Record<OpportunityStage, string> = {
   OPEN: "Abierta",
   IN_PROGRESS: "En gestión",
@@ -49,6 +49,7 @@ export function OpportunitiesPanel({ organizationId, contacts }: { organizationI
       organizationId,
       contactId: form.contactId || null,
       title: form.title,
+      email: form.email.trim(),
       description: form.description.trim() || null,
       estimatedAmount: form.estimatedAmount.trim() || null,
       currencyCode: form.estimatedAmount.trim() ? form.currencyCode : null,
@@ -70,6 +71,7 @@ export function OpportunitiesPanel({ organizationId, contacts }: { organizationI
           <div key={opportunity.id} className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-start">
             <div className="text-sm">
               <strong>{opportunity.title}</strong>
+              {opportunity.email && <p className="mt-1 text-xs text-ink-muted">Email: {opportunity.email}</p>}
               {opportunity.description && <p className="mt-1 whitespace-pre-wrap text-ink-muted">{opportunity.description}</p>}
               {(opportunity.estimatedAmount !== null || opportunity.probability !== null || opportunity.expectedCloseOn !== null) && <p className="mt-1 text-xs font-semibold text-fern">{opportunity.estimatedAmount !== null ? `${opportunity.estimatedAmount} ${opportunity.currencyCode}` : "Sin monto"}{opportunity.probability !== null ? ` · Probabilidad ${opportunity.probability}%` : ""}{opportunity.expectedCloseOn ? ` · Cierre estimado ${new Date(opportunity.expectedCloseOn).toLocaleDateString("es-AR")}` : ""}</p>}
               <p className="mt-1 text-xs text-ink-faint">{opportunity.contact?.name ?? "Organismo en general"} · Responsable: {opportunity.owner.name}</p>
@@ -90,6 +92,9 @@ export function OpportunitiesPanel({ organizationId, contacts }: { organizationI
       <form data-testid="opportunity-form" onSubmit={submitOpportunity} className="mt-5 grid gap-3 border-t border-line pt-5 sm:grid-cols-2">
         <Field label="Título" id="opportunity-title">
           <input id="opportunity-title" data-testid="opportunity-title" required minLength={2} maxLength={160} value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} className="form-input" />
+        </Field>
+        <Field label="Email de destino" id="opportunity-email">
+          <input id="opportunity-email" data-testid="opportunity-email" type="email" required maxLength={255} value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} className="form-input" />
         </Field>
         <Field label="Contacto" id="opportunity-contact">
           <select id="opportunity-contact" value={form.contactId} onChange={(event) => setForm({ ...form, contactId: event.target.value })} className="form-input">
