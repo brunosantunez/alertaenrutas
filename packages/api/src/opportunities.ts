@@ -19,7 +19,7 @@ const createOpportunitySchema = z.object({
   probability: z.number().int().min(0).max(100).nullable(),
   expectedCloseOn: z.iso.date().nullable(),
 }).refine((input) => (input.estimatedAmount === null) === (input.currencyCode === null), {
-  message: "Amount and currency must be supplied together",
+  message: "Indicá el monto y la moneda juntos.",
   path: ["currencyCode"],
 })
 const updateStageSchema = z.object({
@@ -78,7 +78,7 @@ export const opportunitiesRouter = router({
     if (result.count === 0) {
       throw new TRPCError({
         code: "NOT_FOUND",
-        message: `Opportunity ${input.id} was not found in organization ${input.organizationId}`,
+        message: `No se encontró la oportunidad ${input.id} en el organismo ${input.organizationId}`,
       })
     }
     return getDb().opportunity.findUniqueOrThrow({ where: { id: input.id } })

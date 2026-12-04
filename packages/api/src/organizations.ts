@@ -63,14 +63,14 @@ export const organizationsRouter = router({
       ctx.actor.role !== "SUPER_ADMIN" &&
       ctx.actor.organizationId !== input.id
     ) {
-      throw new TRPCError({ code: "FORBIDDEN", message: "Organization access denied" })
+      throw new TRPCError({ code: "FORBIDDEN", message: "No tenés acceso a este organismo" })
     }
     const organization = await getDb().organization.findUnique({
       where: { id: input.id },
       include: { primaryDistrict: { select: { id: true, name: true } }, crmOwner: { select: { id: true, name: true } }, contacts: true, districts: { select: { districtId: true } }, users: { select: { id: true, name: true, email: true, active: true } } },
     })
     if (!organization) {
-      throw new TRPCError({ code: "NOT_FOUND", message: `Organization ${input.id} was not found` })
+      throw new TRPCError({ code: "NOT_FOUND", message: `No se encontró el organismo ${input.id}` })
     }
     return organization
   }),
@@ -100,7 +100,7 @@ export const organizationsRouter = router({
   update: superAdminProcedure.input(updateOrganizationSchema).mutation(async ({ input }) => {
     await requireActiveDistrict(input.primaryDistrictId)
     const existing = await getDb().organization.findUnique({ where: { id: input.id }, select: { status: true } })
-    if (!existing) throw new TRPCError({ code: "NOT_FOUND", message: `Organization ${input.id} was not found` })
+    if (!existing) throw new TRPCError({ code: "NOT_FOUND", message: `No se encontró el organismo ${input.id}` })
     if (existing.status === "ACTIVE" && input.profile === null) {
       throw new TRPCError({ code: "PRECONDITION_FAILED", message: "El acceso institucional está activo. Elegí un perfil operativo antes de guardar." })
     }
@@ -143,7 +143,7 @@ export const organizationsRouter = router({
       getDb().district.findMany({ where: { id: { in: districtIds }, active: true }, select: { id: true } }),
       getDb().incident.findMany({ where: { assignedOrganizationId: input.id, status: { notIn: [...terminalIncidentStatuses] } }, select: { number: true, districtId: true } }),
     ])
-    if (!organization) throw new TRPCError({ code: "NOT_FOUND", message: `Organization ${input.id} was not found` })
+    if (!organization) throw new TRPCError({ code: "NOT_FOUND", message: `No se encontró el organismo ${input.id}` })
     if (districts.length !== districtIds.length) throw new TRPCError({ code: "BAD_REQUEST", message: "Uno o más distritos ya no están disponibles. Actualizá la lista y elegí distritos activos." })
     const uncovered = activeIncidents.find((incident) => !districtIds.includes(incident.districtId))
     if (uncovered) throw new TRPCError({ code: "PRECONDITION_FAILED", message: `No podés quitar esta cobertura mientras la alerta AR-${uncovered.number} siga activa en ese distrito. Cerrala o reasignala primero.` })
@@ -155,7 +155,7 @@ export const organizationsRouter = router({
   }),
   suspend: superAdminProcedure.input(organizationIdSchema).mutation(async ({ input }) => {
     const result = await getDb().organization.updateMany({ where: { id: input.id, status: "ACTIVE" }, data: { status: "SUSPENDED" } })
-    if (result.count !== 1) throw new TRPCError({ code: "PRECONDITION_FAILED", message: `Organization ${input.id} must be active before suspension` })
+    if (result.count !== 1) throw new TRPCError({ code: "PRECONDITION_FAILED", message: `El organismo ${input.id} debe estar activo antes de suspenderlo` })
     return getDb().organization.findUniqueOrThrow({ where: { id: input.id } })
   }),
   reactivate: superAdminProcedure.input(organizationIdSchema).mutation(async ({ input }) => {
@@ -164,12 +164,12 @@ export const organizationsRouter = router({
       include: { _count: { select: { users: true, districts: true } } },
     })
     if (!organization) {
-      throw new TRPCError({ code: "NOT_FOUND", message: `Organization ${input.id} was not found` })
+      throw new TRPCError({ code: "NOT_FOUND", message: `No se encontró el organismo ${input.id}` })
     }
     if ((organization.status !== "SUSPENDED" && organization.status !== "DRAFT") || !organization.profile || organization._count.users === 0 || organization._count.districts === 0) {
       throw new TRPCError({
         code: "PRECONDITION_FAILED",
-        message: `Organization ${input.id} must be a draft or suspended client with a profile, user, and district coverage before activation`,
+        message: `El organismo ${input.id} debe ser un cliente en borrador o suspendido, tener un perfil, un usuario y cobertura distrital para activarse`,
       })
     }
     return getDb().organization.update({

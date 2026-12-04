@@ -19,13 +19,13 @@ export const usersRouter = router({
     if (!organization) {
       throw new TRPCError({
         code: "NOT_FOUND",
-        message: `Organization ${input.organizationId} was not found`,
+        message: `No se encontró el organismo ${input.organizationId}`,
       })
     }
     if (!organization.profile) {
       throw new TRPCError({
         code: "PRECONDITION_FAILED",
-        message: `Organization ${organization.id} needs an operational profile before adding users`,
+        message: `El organismo ${organization.id} necesita un perfil operativo antes de agregar usuarios`,
       })
     }
     const email = input.email.trim().toLowerCase()
@@ -48,7 +48,7 @@ export const usersRouter = router({
       ) {
         throw new TRPCError({
           code: "CONFLICT",
-          message: `The email ${email} is already assigned to a user`,
+          message: `El email ${email} ya está asignado a un usuario`,
           cause: error,
         })
       }

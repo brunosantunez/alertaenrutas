@@ -7,7 +7,7 @@ export async function requireOrganization(organizationId: string): Promise<{ nam
     select: { name: true },
   })
   if (!organization) {
-    throw new TRPCError({ code: "NOT_FOUND", message: `Organization ${organizationId} was not found` })
+    throw new TRPCError({ code: "NOT_FOUND", message: `No se encontró el organismo ${organizationId}` })
   }
   return organization
 }
@@ -22,16 +22,16 @@ export async function requireContactInOrganization(
     select: { organizationId: true, status: true },
   })
   if (!contact) {
-    throw new TRPCError({ code: "NOT_FOUND", message: `Contact ${contactId} was not found` })
+    throw new TRPCError({ code: "NOT_FOUND", message: `No se encontró el contacto ${contactId}` })
   }
   if (contact.organizationId !== organizationId) {
     throw new TRPCError({
       code: "BAD_REQUEST",
-      message: `Contact ${contactId} does not belong to organization ${organizationId}`,
+      message: `El contacto ${contactId} no pertenece al organismo ${organizationId}`,
     })
   }
   if (contact.status !== "ACTIVE") {
-    throw new TRPCError({ code: "PRECONDITION_FAILED", message: `Contact ${contactId} is inactive in organization ${organizationId}` })
+    throw new TRPCError({ code: "PRECONDITION_FAILED", message: `El contacto ${contactId} está inactivo en el organismo ${organizationId}` })
   }
 }
 
@@ -45,12 +45,12 @@ export async function requireOpportunityInOrganization(
     select: { organizationId: true },
   })
   if (!opportunity) {
-    throw new TRPCError({ code: "NOT_FOUND", message: `Opportunity ${opportunityId} was not found` })
+    throw new TRPCError({ code: "NOT_FOUND", message: `No se encontró la oportunidad ${opportunityId}` })
   }
   if (opportunity.organizationId !== organizationId) {
     throw new TRPCError({
       code: "BAD_REQUEST",
-      message: `Opportunity ${opportunityId} does not belong to organization ${organizationId}`,
+      message: `La oportunidad ${opportunityId} no pertenece al organismo ${organizationId}`,
     })
   }
 }
@@ -64,8 +64,8 @@ export async function requireIncidentAssignedToOrganization(
     where: { id: incidentId },
     select: { assignedOrganizationId: true },
   })
-  if (!incident) throw new TRPCError({ code: "NOT_FOUND", message: `Incident ${incidentId} was not found` })
+  if (!incident) throw new TRPCError({ code: "NOT_FOUND", message: `No se encontró la alerta ${incidentId}` })
   if (incident.assignedOrganizationId !== organizationId) {
-    throw new TRPCError({ code: "BAD_REQUEST", message: `Incident ${incidentId} is not assigned to organization ${organizationId}` })
+    throw new TRPCError({ code: "BAD_REQUEST", message: `La alerta ${incidentId} no está asignada al organismo ${organizationId}` })
   }
 }

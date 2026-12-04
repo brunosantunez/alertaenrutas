@@ -44,7 +44,7 @@ export const interactionsRouter = router({
   }),
   updateStatus: superAdminProcedure.input(z.object({ organizationId: z.uuid(), id: z.uuid(), status: interactionStatusSchema })).mutation(async ({ input }) => {
     const result = await getDb().interaction.updateMany({ where: { id: input.id, organizationId: input.organizationId }, data: { status: input.status } })
-    if (result.count !== 1) throw new TRPCError({ code: "NOT_FOUND", message: `Interaction ${input.id} was not found in organization ${input.organizationId}` })
+    if (result.count !== 1) throw new TRPCError({ code: "NOT_FOUND", message: `No se encontró la interacción ${input.id} en el organismo ${input.organizationId}` })
     return getDb().interaction.findUniqueOrThrow({ where: { id: input.id } })
   }),
 })

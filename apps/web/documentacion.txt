@@ -1,0 +1,48 @@
+# Preguntas hechas por el profesor y documentación de las mismas.
+
+**4. ¿Por qué el frontend no accede directo a Prisma?**  
+Prisma es la herramienta con la que el servidor consulta PostgreSQL. Cuando una persona abre el CRM, su navegador pide los datos a la API; la API comprueba sus permisos y recién entonces consulta la base de datos. Así, el navegador no recibe las credenciales de PostgreSQL. Pueden mostrar la [llamada del frontend](/home/pulpo/Projects/alertaenrutas-main/apps/web/src/lib/trpc.tsx:13) y la [consulta en el servidor](/home/pulpo/Projects/alertaenrutas-main/packages/api/src/organizations.ts:54).
+
+**5. ¿Qué pasa si alguien manda un token vencido?**  
+El proyecto usa sesiones JWT. En cada petición protegida, el servidor comprueba la sesión y busca al usuario actual. Si no encuentra una sesión válida, la API responde **401**; en una página protegida aparece el mensaje «Necesitás iniciar sesión». Por ejemplo, si alguien intenta abrir el CRM después de que termine su sesión, tendrá que volver a ingresar. Este control está en [getCurrentActor](/home/pulpo/Projects/alertaenrutas-main/apps/web/src/lib/current-actor.ts:5) y en el [procedimiento protegido de la API](/home/pulpo/Projects/alertaenrutas-main/packages/api/src/trpc.ts:10). **Detalle técnico para no confundir al profesor:** la vista 401 aparece, pero Next.js entrega esa navegación HTML con estado 200; la API sí devuelve HTTP 401.
+
+**6. ¿Por qué guardan la contraseña con bcrypt?**  
+Al registrar una cuenta, el servidor transforma la contraseña en un *hash*. Cuando la persona inicia sesión, bcrypt compara lo que escribió con ese hash. Por ejemplo, el sistema puede comprobar «esta contraseña es correcta» sin guardar una copia que alguien pueda leer. El [registro crea el hash](/home/pulpo/Projects/alertaenrutas-main/packages/api/src/citizens.ts:56) y el [login hace la comparación](/home/pulpo/Projects/alertaenrutas-main/packages/api/src/auth.ts:89).
+
+**7. ¿Dónde se ve la llamada al backend y qué ocurre con un error 500?**  
+El CRM pide la lista de organismos con `organizations.list`. Si la petición falla, la pantalla muestra un error. La subida de fotos usa `fetch` y comprueba el resultado de la respuesta; si el servidor devuelve 500, informa que la foto falló. Si falla la carga de una página, aparece la [página de error 500](/home/pulpo/Projects/alertaenrutas-main/apps/web/app/error.tsx). Pueden mostrar la [consulta del CRM](/home/pulpo/Projects/alertaenrutas-main/apps/web/src/components/CrmView.tsx:15) y el [fetch de fotos](/home/pulpo/Projects/alertaenrutas-main/apps/web/src/components/IncidentReportForm.tsx:85).
+
+**8. ¿Qué pasó antes de configurar CORS?**  
+No tenemos un registro que permita contar ese episodio como algo que ocurrió. La respuesta honesta es: «Nuestra web y nuestra API trabajan bajo la misma dirección, por eso no tuvimos que configurar CORS para conectarlas». Si la web estuviera en otro dominio, el navegador exigiría que la API autorizara ese origen.
+
+**9. Señalen una clave foránea en Prisma.**  
+En el [schema](/home/pulpo/Projects/alertaenrutas-main/packages/db/prisma/schema.prisma:152), `Contact.organizationId` indica a qué organismo pertenece un contacto. Por ejemplo, Ana puede ser el contacto de Bomberos de Posadas. Su ficha guarda el identificador de ese organismo. Un organismo puede tener varios contactos.
+
+**10. ¿Qué ventaja ofrece Prisma?**  
+Prisma permite consultar tablas y relaciones desde TypeScript con tipos conocidos. Si escribimos una consulta para obtener los contactos de un organismo, el editor conoce los campos disponibles y puede detectar varios errores antes de ejecutar la aplicación. También ayuda a mantener el modelo de la base de datos. El proyecto usa SQL directo en algunas operaciones concretas, como el contador de intentos de acceso.
+
+**11. Muestren un schema Zod.**  
+El [schema de registro](/home/pulpo/Projects/alertaenrutas-main/packages/shared/src/index.ts:3) exige un nombre de al menos 2 caracteres, un email válido y una contraseña de al menos 12. El formulario muestra el problema junto al campo y el servidor vuelve a comprobar los datos. Por ejemplo, ante una contraseña corta, la persona lee: «La contraseña necesita al menos 12 caracteres».
+
+**12. Den un dato inválido y pruébenlo.**  
+El [test](/home/pulpo/Projects/alertaenrutas-main/tests/api.test.mjs) envía la contraseña `"123"` al registro. Al ejecutarlo contra el Docker local, la API respondió **HTTP 400** e identificó el campo `password`. Para repetirlo en el examen, ejecuten `pnpm test` con Docker encendido.
+
+**13. ¿Cambió el diagrama ER inicial?**  
+Sí. El [diagrama original](/home/pulpo/Projects/alertaenrutas-main/data_proj/esquema_relacional_alerta_en_rutas.png) proponía tablas para configurar permisos, menús y programas. Para esta versión, el equipo definió esos permisos en el código. Se mantuvieron las relaciones importantes para el trabajo: organismos, contactos, usuarios, incidentes y oportunidades. La [comparación del modelo](/home/pulpo/Projects/alertaenrutas-main/data_proj/recomendacion_mvp.txt:146) documenta esa decisión.
+
+**14. ¿Por qué un cliente no ve los reportes de otro?**  
+En este proyecto, un **organismo es un cliente del CRM**. Supongamos que damos de alta a Bomberos de Posadas y Bomberos de Oberá. Ambos reciben el perfil de bomberos y pueden tener el mismo tipo de pantalla. Cada cuenta pertenece a su propio organismo. Cuando consulta incidentes, la API busca los que fueron asignados a **ese organismo**; el nombre «bomberos» por sí solo no da acceso a los reportes del otro. El superadministrador puede ver y gestionar a ambos clientes. Pueden mostrar el [filtro de incidentes](/home/pulpo/Projects/alertaenrutas-main/packages/api/src/incident-visibility.ts:6) y la [lista completa del CRM para superadministradores](/home/pulpo/Projects/alertaenrutas-main/packages/api/src/organizations.ts:54).
+
+**15. ¿Cuántos tests hay y qué prueba el más importante?**  
+Hay **6 tests automatizados**: tres de integración HTTP y tres de reglas de negocio. La prueba de login verifica cuatro intentos: después del primer fallo quedan dos intentos, después del segundo queda uno, el tercero activa el bloqueo y el cuarto recibe `rate_limited`. `pnpm test` ejecuta los seis y requiere que la aplicación esté levantada para las pruebas HTTP. Ver los [tests de integración](/home/pulpo/Projects/alertaenrutas-main/tests/api.test.mjs) y las [pruebas de reglas](/home/pulpo/Projects/alertaenrutas-main/tests/rules.test.mjs).
+
+**16. ¿Qué archivo tiene menos cobertura?**  
+`pnpm test:coverage` mide la cobertura de los módulos de reglas que ejercitan las pruebas sin servidor: `packages/shared/src/index.ts` tiene **98,71 %** de líneas y `packages/api/src/incident-visibility.ts`, **100 %**. La medición cubre esos módulos, no todo el proyecto.
+
+**17. Muestren la configuración de CORS. ¿Qué pasa si cambia el origen?**  
+Hoy **no hay una configuración CORS para dominios externos**: el frontend llama a `/api/trpc` desde el mismo origen. Imaginen que la web está en `sitio-a.com` y la API en `sitio-b.com`. En ese caso, el navegador solo dejaría a la web leer la respuesta si la API autorizara expresamente a `sitio-a.com`. Esa configuración se añadiría al separar los dominios, con una lista de orígenes permitidos. No conviene permitir cualquier origen cuando se usan cookies de sesión. Ver [dirección actual de la API](/home/pulpo/Projects/alertaenrutas-main/apps/web/src/lib/trpc.tsx:15) y la [explicación de CORS de MDN](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS).
+
+**18. ¿Qué pasa si alguien escribe mal la contraseña 20 veces?**  
+No llega a probarla veinte veces seguidas. El servidor cuenta los fallos por email en PostgreSQL. Tras **tres contraseñas incorrectas**, bloquea nuevos intentos durante **un minuto desde el tercer fallo**. El formulario muestra cuántos intentos quedan y luego una cuenta regresiva. El [test de login](/home/pulpo/Projects/alertaenrutas-main/tests/api.test.mjs) comprueba que el cuarto intento queda bloqueado.
+
+Dejé fuera las preguntas sobre N8N, como pediste. (voy a ver si lo configuro en el proyecto ahora, pero no es nada que necesiten entender)

@@ -30,12 +30,12 @@ export const contactsRouter = router({
   update: superAdminProcedure.input(updateContactSchema).mutation(async ({ input }) => {
     const { id, organizationId, ...data } = input
     const result = await getDb().contact.updateMany({ where: { id, organizationId }, data })
-    if (result.count !== 1) throw new TRPCError({ code: "NOT_FOUND", message: `Contact ${id} was not found in organization ${organizationId}` })
+    if (result.count !== 1) throw new TRPCError({ code: "NOT_FOUND", message: `No se encontró el contacto ${id} en el organismo ${organizationId}` })
     return getDb().contact.findUniqueOrThrow({ where: { id } })
   }),
   setStatus: superAdminProcedure.input(z.object({ organizationId: z.uuid(), id: z.uuid(), status: contactStatusSchema })).mutation(async ({ input }) => {
     const result = await getDb().contact.updateMany({ where: { id: input.id, organizationId: input.organizationId }, data: { status: input.status } })
-    if (result.count !== 1) throw new TRPCError({ code: "NOT_FOUND", message: `Contact ${input.id} was not found in organization ${input.organizationId}` })
+    if (result.count !== 1) throw new TRPCError({ code: "NOT_FOUND", message: `No se encontró el contacto ${input.id} en el organismo ${input.organizationId}` })
     return getDb().contact.findUniqueOrThrow({ where: { id: input.id } })
   }),
 })

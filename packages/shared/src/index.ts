@@ -127,6 +127,19 @@ export const incidentStatusLabels: Record<IncidentStatus, string> = {
 }
 
 export const terminalIncidentStatuses: readonly IncidentStatus[] = ["RESOLVED", "DISMISSED", "DUPLICATE"]
+const nextIncidentStatuses: Record<IncidentStatus, readonly IncidentStatus[]> = {
+  PENDING: ["REVIEWING"],
+  REVIEWING: ["IN_PROGRESS"],
+  IN_PROGRESS: ["RESOLVED"],
+  RESOLVED: [],
+  DISMISSED: [],
+  DUPLICATE: [],
+}
+
+export function canTransitionIncidentStatus(from: IncidentStatus, to: IncidentStatus): boolean {
+  return nextIncidentStatuses[from].includes(to)
+}
+
 export function isTerminalIncidentStatus(status: IncidentStatus): boolean {
   return terminalIncidentStatuses.includes(status)
 }

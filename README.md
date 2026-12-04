@@ -58,6 +58,13 @@ Sustituir `-ProjectName` por el valor `name` mostrado por Compose. Los respaldos
 
 La revisión estática se ejecuta con `pnpm lint` y `pnpm typecheck`.
 
+## Mejoras futuras
+
+- Incorporar un workflow de CI que ejecute lint, verificación de tipos y pruebas en cada cambio.
+- Completar pruebas automatizadas de reglas de negocio y medir su cobertura.
+- Evaluar una versión móvil cuando el flujo web esté estabilizado.
+- Publicar una instancia de demostración con datos ficticios y acceso controlado.
+
 El seed crea la cuenta indicada por `SUPER_ADMIN_EMAIL` y los seis tipos iniciales de incidente. `super_admin` crea primero una ficha de cliente en el CRM, con datos institucionales, distrito principal y responsable CRM; queda en borrador y sin acceso. La ficha también admite personas humanas y prospectos comerciales. Un cliente o contacto no obtiene credenciales por el hecho de registrarse en el CRM. Para una institución operativa, `super_admin` puede asignar después el perfil, agregar el primer usuario y configurar la cobertura distrital antes de activar su acceso. El CRM permite agregar y editar contactos, registrar interacciones, gestionar oportunidades con monto, probabilidad y cierre estimado, y tareas de seguimiento vinculables a una alerta.
 
 Antes de crear clientes o recibir reportes, `super_admin` debe crear los distritos desde Administración. El distrito principal de la ficha identifica la sede; la cobertura territorial se configura por separado para derivar alertas. Las alertas se registran con tipo, distrito, ubicación, ruta y kilómetro opcionales, gravedad y fotos; el historial conserva asignaciones y cambios de estado. La derivación y el acceso operativo exigen un organismo asignado con perfil compatible y cobertura del distrito. Los ciudadanos crean su cuenta en `/registro`, completan nombre, apellido, DNI, teléfono, sexo, fecha de nacimiento y residencia en `/mi-perfil`, reportan desde `/reportar` y siguen únicamente sus alertas en `/mis-reportes`.

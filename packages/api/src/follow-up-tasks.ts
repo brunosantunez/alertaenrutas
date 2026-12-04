@@ -64,7 +64,7 @@ export const followUpTasksRouter = router({
     if (result.count === 0) {
       throw new TRPCError({
         code: "NOT_FOUND",
-        message: `Follow-up task ${input.id} was not found in organization ${input.organizationId}`,
+        message: `No se encontró la tarea de seguimiento ${input.id} en el organismo ${input.organizationId}`,
       })
     }
     return getDb().followUpTask.findUniqueOrThrow({ where: { id: input.id } })

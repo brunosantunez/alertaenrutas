@@ -1,17 +1,9 @@
 import { TRPCError } from "@trpc/server"
-import { getDb, Prisma } from "@alerta/db"
-import { incidentKindsByProfile } from "@alerta/shared"
+import { getDb } from "@alerta/db"
 import type { Actor } from "./auth"
+import { visibleIncidentWhere } from "./incident-visibility"
 
-export function visibleIncidentWhere(actor: Actor): Prisma.IncidentWhereInput {
-  if (actor.role === "SUPER_ADMIN") return {}
-  if (actor.role === "CITIZEN") return { reportedById: actor.id }
-  return {
-    assignedOrganizationId: actor.organizationId,
-    incidentType: { code: { in: [...incidentKindsByProfile[actor.profile]] } },
-    district: { organizations: { some: { organizationId: actor.organizationId } } },
-  }
-}
+export { visibleIncidentWhere } from "./incident-visibility"
 
 export async function requireVisibleIncident(actor: Actor, incidentId: string) {
   const incident = await getDb().incident.findFirst({
@@ -19,7 +11,7 @@ export async function requireVisibleIncident(actor: Actor, incidentId: string) {
     include: { incidentType: true },
   })
   if (!incident) {
-    throw new TRPCError({ code: "NOT_FOUND", message: `Incident ${incidentId} is not available to this account` })
+    throw new TRPCError({ code: "NOT_FOUND", message: `La alerta ${incidentId} no está disponible para esta cuenta` })
   }
   return incident
 }

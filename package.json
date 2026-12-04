@@ -8,6 +8,7 @@
     "build": "turbo build --filter=@alerta/web",
     "typecheck": "turbo typecheck --filter=@alerta/web --filter=@alerta/mobile",
     "test": "node --test tests/*.test.mjs",
+    "test:coverage": "node --experimental-test-coverage --test-coverage-lines=60 --test-coverage-branches=60 --test-coverage-include='**/*.ts' --test tests/rules.test.mjs",
     "db:generate": "pnpm --filter @alerta/db db:generate",
     "db:migrate": "pnpm --filter @alerta/db db:migrate",
     "db:deploy": "pnpm --filter @alerta/db db:deploy",

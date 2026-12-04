@@ -1,6 +1,6 @@
 import { TRPCError } from "@trpc/server"
 import { getDb, Prisma } from "@alerta/db"
-import { incidentKindsByProfile, incidentSeveritySchema, incidentStatusSchema, isTerminalIncidentStatus, terminalIncidentStatuses } from "@alerta/shared"
+import { canTransitionIncidentStatus, incidentKindsByProfile, incidentSeveritySchema, incidentStatusSchema, isTerminalIncidentStatus, terminalIncidentStatuses } from "@alerta/shared"
 import { z } from "zod"
 import { requireVisibleIncident, visibleIncidentWhere } from "./incident-access"
 import { protectedProcedure, router, superAdminProcedure } from "./trpc"
@@ -43,7 +43,7 @@ const createSchema = z.object({
   description: z.string().trim().min(10).max(4000),
   location: z.string().trim().min(3).max(255),
   route: z.string().trim().min(2).max(50).nullable(),
-  kilometer: z.string().regex(/^\d{1,6}(\.\d{1,2})?$/, "Kilometer must be a non-negative number with at most two decimals").nullable(),
+  kilometer: z.string().regex(/^\d{1,6}(\.\d{1,2})?$/, "El kilómetro debe ser un número no negativo con hasta dos decimales.").nullable(),
   latitude: z.number().min(-90).max(90).nullable(),
   longitude: z.number().min(-180).max(180).nullable(),
   severity: incidentSeveritySchema,
@@ -74,15 +74,6 @@ const dispositionSchema = z.object({
   message: "Seleccioná el reporte original para marcarlo como duplicado",
   path: ["duplicateOfId"],
 })
-
-const nextStatuses = {
-  PENDING: ["REVIEWING"],
-  REVIEWING: ["IN_PROGRESS"],
-  IN_PROGRESS: ["RESOLVED"],
-  RESOLVED: [],
-  DISMISSED: [],
-  DUPLICATE: [],
-} as const
 
 export const incidentsRouter = router({
   list: protectedProcedure.input(listSchema).query(async ({ ctx, input }) => {
@@ -149,7 +140,7 @@ export const incidentsRouter = router({
         statusHistory: { include: { changedBy: { select: { name: true } } }, orderBy: { createdAt: "desc" } },
       },
     })
-    if (!incident) throw new TRPCError({ code: "NOT_FOUND", message: `Incident ${input.id} is not available to this account` })
+    if (!incident) throw new TRPCError({ code: "NOT_FOUND", message: `La alerta ${input.id} no está disponible para esta cuenta` })
     if (ctx.actor.role !== "CITIZEN") return incident
     return {
       ...incident,
@@ -160,7 +151,7 @@ export const incidentsRouter = router({
   }),
   create: protectedProcedure.input(createSchema).mutation(async ({ ctx, input }) => {
     if (ctx.actor.role === "ORGANIZATION_USER") {
-      throw new TRPCError({ code: "FORBIDDEN", message: "Only citizens and the super admin can report incidents" })
+      throw new TRPCError({ code: "FORBIDDEN", message: "Solo las cuentas ciudadanas y de superadministración pueden reportar alertas" })
     }
     if (ctx.actor.role === "CITIZEN" && !ctx.actor.profileComplete) {
       throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Completá tus datos personales en Mi perfil antes de enviar un reporte" })
@@ -188,23 +179,23 @@ export const incidentsRouter = router({
       getDb().incident.findUnique({ where: { id: input.id }, include: { incidentType: true } }),
       getDb().organization.findUnique({ where: { id: input.organizationId }, include: { districts: { select: { districtId: true } } } }),
     ])
-    if (!incident) throw new TRPCError({ code: "NOT_FOUND", message: `Incident ${input.id} was not found` })
+    if (!incident) throw new TRPCError({ code: "NOT_FOUND", message: `No se encontró la alerta ${input.id}` })
     if (!organization || organization.status !== "ACTIVE" || !organization.profile) {
-      throw new TRPCError({ code: "BAD_REQUEST", message: `Organization ${input.organizationId} must be active with a profile` })
+      throw new TRPCError({ code: "BAD_REQUEST", message: `El organismo ${input.organizationId} debe estar activo y tener un perfil operativo` })
     }
     if (!incidentKindsByProfile[organization.profile].includes(incident.incidentType.code)) {
-      throw new TRPCError({ code: "BAD_REQUEST", message: `Organization ${input.organizationId} cannot handle ${incident.incidentType.code}` })
+      throw new TRPCError({ code: "BAD_REQUEST", message: `El organismo ${input.organizationId} no puede atender el tipo ${incident.incidentType.code}` })
     }
     if (!organization.districts.some((coverage) => coverage.districtId === incident.districtId)) {
-      throw new TRPCError({ code: "BAD_REQUEST", message: `Organization ${input.organizationId} does not cover district ${incident.districtId}` })
+      throw new TRPCError({ code: "BAD_REQUEST", message: `El organismo ${input.organizationId} no tiene cobertura en el distrito ${incident.districtId}` })
     }
-    if (isTerminalIncidentStatus(incident.status)) throw new TRPCError({ code: "PRECONDITION_FAILED", message: `Incident ${input.id} is closed` })
+    if (isTerminalIncidentStatus(incident.status)) throw new TRPCError({ code: "PRECONDITION_FAILED", message: `La alerta ${input.id} está cerrada` })
     return getDb().$transaction(async (tx) => {
       const result = await tx.incident.updateMany({
         where: { id: incident.id, revision: incident.revision, status: { notIn: [...terminalIncidentStatuses] } },
         data: { assignedOrganizationId: organization.id, assignedUserId: null, revision: { increment: 1 } },
       })
-      if (result.count !== 1) throw new TRPCError({ code: "CONFLICT", message: `Incident ${input.id} changed while assigning an organization` })
+      if (result.count !== 1) throw new TRPCError({ code: "CONFLICT", message: `La alerta ${input.id} cambió durante la asignación del organismo` })
       await tx.incidentAssignment.create({
         data: { incidentId: incident.id, organizationId: organization.id, assignedUserId: null, assignedById: ctx.actor.id, note: input.note },
       })
@@ -213,12 +204,12 @@ export const incidentsRouter = router({
   }),
   claim: protectedProcedure.input(incidentIdSchema).mutation(async ({ ctx, input }) => {
     if (ctx.actor.role !== "ORGANIZATION_USER") {
-      throw new TRPCError({ code: "FORBIDDEN", message: "Only organization users can claim incidents" })
+      throw new TRPCError({ code: "FORBIDDEN", message: "Solo los usuarios de organismos pueden tomar alertas" })
     }
     const incident = await requireVisibleIncident(ctx.actor, input.id)
-    if (isTerminalIncidentStatus(incident.status)) throw new TRPCError({ code: "PRECONDITION_FAILED", message: `Incident ${input.id} is closed` })
+    if (isTerminalIncidentStatus(incident.status)) throw new TRPCError({ code: "PRECONDITION_FAILED", message: `La alerta ${input.id} está cerrada` })
     if (incident.assignedUserId && incident.assignedUserId !== ctx.actor.id) {
-      throw new TRPCError({ code: "FORBIDDEN", message: `Incident ${input.id} is assigned to another user` })
+      throw new TRPCError({ code: "FORBIDDEN", message: `La alerta ${input.id} está asignada a otro usuario` })
     }
     const organizationId = ctx.actor.organizationId
     return getDb().$transaction(async (tx) => {
@@ -226,7 +217,7 @@ export const incidentsRouter = router({
         where: { id: input.id, revision: incident.revision, assignedOrganizationId: organizationId, assignedUserId: null, status: { notIn: [...terminalIncidentStatuses] } },
         data: { assignedUserId: ctx.actor.id, revision: { increment: 1 } },
       })
-      if (result.count !== 1) throw new TRPCError({ code: "CONFLICT", message: `Incident ${input.id} changed while claiming its assignment` })
+      if (result.count !== 1) throw new TRPCError({ code: "CONFLICT", message: `La alerta ${input.id} cambió mientras se tomaba la asignación` })
       await tx.incidentAssignment.create({
         data: { incidentId: input.id, organizationId, assignedUserId: ctx.actor.id, assignedById: ctx.actor.id },
       })
@@ -235,11 +226,11 @@ export const incidentsRouter = router({
   }),
   updateStatus: protectedProcedure.input(statusSchema).mutation(async ({ ctx, input }) => {
     if (ctx.actor.role === "CITIZEN") {
-      throw new TRPCError({ code: "FORBIDDEN", message: "Citizens cannot change incident status" })
+      throw new TRPCError({ code: "FORBIDDEN", message: "Las cuentas ciudadanas no pueden cambiar el estado de una alerta" })
     }
     const incident = await requireVisibleIncident(ctx.actor, input.id)
-    if (!(nextStatuses[incident.status] as readonly string[]).includes(input.status)) {
-      throw new TRPCError({ code: "PRECONDITION_FAILED", message: `Incident ${input.id} cannot move from ${incident.status} to ${input.status}` })
+    if (!canTransitionIncidentStatus(incident.status, input.status)) {
+      throw new TRPCError({ code: "PRECONDITION_FAILED", message: `La alerta ${input.id} no puede pasar de ${incident.status} a ${input.status}` })
     }
     if (ctx.actor.role === "ORGANIZATION_USER" && incident.assignedUserId !== ctx.actor.id) {
       throw new TRPCError({ code: "FORBIDDEN", message: `Tomá la asignación de AR-${incident.number} antes de avanzar su estado` })
@@ -254,7 +245,7 @@ export const incidentsRouter = router({
         data: { status: input.status, revision: { increment: 1 } },
       })
       if (updated.count !== 1) {
-        throw new TRPCError({ code: "CONFLICT", message: `Incident ${input.id} changed while updating its status` })
+        throw new TRPCError({ code: "CONFLICT", message: `La alerta ${input.id} cambió mientras se actualizaba su estado` })
       }
       await tx.incidentStatusHistory.create({
         data: { incidentId: input.id, changedById: ctx.actor.id, fromStatus: incident.status, toStatus: input.status, note: input.note },
@@ -264,8 +255,8 @@ export const incidentsRouter = router({
   }),
   dispose: superAdminProcedure.input(dispositionSchema).mutation(async ({ ctx, input }) => {
     const incident = await getDb().incident.findUnique({ where: { id: input.id } })
-    if (!incident) throw new TRPCError({ code: "NOT_FOUND", message: `Incident ${input.id} was not found` })
-    if (isTerminalIncidentStatus(incident.status)) throw new TRPCError({ code: "PRECONDITION_FAILED", message: `Incident AR-${incident.number} is already closed` })
+    if (!incident) throw new TRPCError({ code: "NOT_FOUND", message: `No se encontró la alerta ${input.id}` })
+    if (isTerminalIncidentStatus(incident.status)) throw new TRPCError({ code: "PRECONDITION_FAILED", message: `La alerta AR-${incident.number} ya está cerrada` })
     if (input.duplicateOfId === input.id) throw new TRPCError({ code: "BAD_REQUEST", message: "El reporte original debe ser distinto del duplicado" })
     if (input.duplicateOfId) {
       const original = await getDb().incident.findUnique({ where: { id: input.duplicateOfId }, select: { id: true, status: true, districtId: true, number: true } })
